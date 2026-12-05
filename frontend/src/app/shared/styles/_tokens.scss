@@ -1,0 +1,42 @@
+// Design tokens (CSS custom properties) for the TMS UI kit.
+:root {
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-border: #d9dee7;
+  --color-border-strong: #b8c0cc;
+  --color-text: #1f2933;
+  --color-text-muted: #5b6776;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-primary-soft: #e0e8fd;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-success: #067647;
+  --color-success-soft: #e3f6ec;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fff4d6;
+  --color-info: #0b6a8b;
+  --color-info-soft: #e1f3fa;
+  --color-settled: #5b3fb5;
+  --color-settled-soft: #eeeafd;
+  --color-neutral-soft: #eceff3;
+  --color-sidebar: #16213a;
+  --color-sidebar-text: #c8d1e1;
+  --color-focus: #f59e0b;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --font: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: Consolas, 'SFMono-Regular', Menlo, monospace;
+  --header-height: 56px;
+  --sidebar-width: 220px;
+}

@@ -1,0 +1,6 @@
+[
+  { "id": 1, "vehicleType": "Van", "ratePerKm": 3.20, "currency": "PLN" },
+  { "id": 2, "vehicleType": "LightTruck", "ratePerKm": 4.10, "currency": "PLN" },
+  { "id": 3, "vehicleType": "HeavyTruck", "ratePerKm": 5.60, "currency": "PLN" },
+  { "id": 4, "vehicleType": "Refrigerated", "ratePerKm": 6.40, "currency": "PLN" }
+]

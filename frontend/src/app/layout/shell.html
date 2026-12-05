@@ -1,0 +1,42 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<header class="header">
+  <button
+    type="button"
+    class="header__menu"
+    aria-controls="sidebar-nav"
+    [attr.aria-expanded]="navOpen()"
+    aria-label="Toggle navigation"
+    (click)="toggleNav()"
+  >
+    ☰
+  </button>
+  <a class="header__brand" routerLink="/dashboard">
+    <span class="header__logo" aria-hidden="true">TMS</span>
+    <span class="header__title">AI Engineering Lab</span>
+  </a>
+  <span class="header__phase">Phase 1 · Shared Core</span>
+</header>
+<div class="body">
+  <nav id="sidebar-nav" class="sidebar" [class.sidebar--open]="navOpen()" aria-label="Main navigation">
+    <ul>
+      @for (item of navItems; track item.path) {
+        <li>
+          <a
+            class="sidebar__link"
+            [routerLink]="item.path"
+            routerLinkActive="sidebar__link--active"
+            ariaCurrentWhenActive="page"
+            (click)="closeNav()"
+          >
+            <span class="sidebar__icon" aria-hidden="true">{{ item.icon }}</span>
+            {{ item.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <main id="main-content" class="main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>
+<app-toast-container />

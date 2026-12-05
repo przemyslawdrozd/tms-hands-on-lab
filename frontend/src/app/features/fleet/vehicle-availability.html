@@ -1,0 +1,63 @@
+<section class="card" aria-labelledby="availability-title">
+  <div class="card__header">
+    <h2 id="availability-title">Availability check</h2>
+  </div>
+  <p class="muted">Find vehicles without overlapping active reservations in a time window (Maintenance / Out of service excluded).</p>
+  <form class="filters" [formGroup]="form" (ngSubmit)="search()" novalidate aria-labelledby="availability-title">
+    <div class="field">
+      <label class="field__label required" for="avail-from">From</label>
+      <input id="avail-from" class="input" type="datetime-local" formControlName="from" aria-describedby="avail-from-error" />
+      <span id="avail-from-error" class="field__error">{{ fieldError('from', 'From') }}</span>
+    </div>
+    <div class="field">
+      <label class="field__label required" for="avail-to">To</label>
+      <input id="avail-to" class="input" type="datetime-local" formControlName="to" aria-describedby="avail-to-error" />
+      <span id="avail-to-error" class="field__error">{{ fieldError('to', 'To') ?? (toBeforeFrom ? '"To" must be after "From".' : '') }}</span>
+    </div>
+    <div class="field">
+      <label class="field__label" for="avail-capacity">Min. capacity (kg)</label>
+      <input id="avail-capacity" class="input" type="number" min="0" formControlName="minCapacityKg" aria-describedby="avail-capacity-error" />
+      <span id="avail-capacity-error" class="field__error">{{ fieldError('minCapacityKg', 'Min. capacity') }}</span>
+    </div>
+    <div class="field">
+      <span class="field__label">&nbsp;</span>
+      <button type="submit" class="btn btn--primary" [disabled]="loading()">Check availability</button>
+    </div>
+  </form>
+
+  @if (loading()) {
+    <app-loading label="Checking availability…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Availability check failed" />
+  } @else if (results(); as list) {
+    @if (list.length === 0) {
+      <p class="empty">No vehicles available for this window.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-label="Available vehicles">
+          <thead>
+            <tr>
+              <th scope="col">Registration</th>
+              <th scope="col">Vehicle</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Capacity (kg)</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of list; track v.id) {
+              <tr>
+                <td><a class="mono" [routerLink]="['/fleet', v.id]">{{ v.registrationNumber }}</a></td>
+                <td>{{ v.manufacturer }} {{ v.model }}</td>
+                <td>{{ v.vehicleType | humanize }}</td>
+                <td class="num">{{ v.maxCapacityKg | number: '1.0-2' }}</td>
+                <td><app-status-badge [status]="v.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</section>
+

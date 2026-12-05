@@ -1,0 +1,96 @@
+<section class="page" aria-labelledby="settle-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/transport-orders">Transport orders</a> /
+    <a [routerLink]="['/transport-orders', id()]">{{ order()?.orderNumber ?? 'Order' }}</a> / Settle
+  </nav>
+
+  @if (loading()) {
+    <app-loading label="Loading transport order…" />
+  } @else if (loadError()) {
+    <app-error-state [error]="loadError()" heading="Could not load the transport order" [retryable]="true" (retry)="load()" />
+  } @else if (order(); as o) {
+    <header class="page__header">
+      <div>
+        <h1 id="settle-title" class="page__title">
+          Settle <span class="mono">{{ o.orderNumber }}</span>
+          <app-status-badge [status]="o.status" />
+        </h1>
+        <p class="page__subtitle">{{ o.customerName }} · {{ o.origin }} → {{ o.destination }} · {{ o.distanceKm | number: '1.0-2' }} km</p>
+      </div>
+    </header>
+
+    @if (!canSettle()) {
+      <div class="alert alert--warning" role="alert">
+        <div>
+          Only Delivered orders can be settled (BR-006). This order is {{ o.status }}.
+          @if (o.settlementId) {
+            <a [routerLink]="['/settlements', o.settlementId]">View existing settlement #{{ o.settlementId }}</a>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="grid grid--2">
+      <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="settle-title">
+        @if (saveError()) {
+          <app-error-state [error]="saveError()" heading="The settlement could not be created" />
+        }
+        <div class="field">
+          <label class="field__label" for="ratePerKm">Rate per km (PLN)</label>
+          <input id="ratePerKm" class="input" type="number" min="0" step="0.01" formControlName="ratePerKm"
+            aria-describedby="ratePerKm-hint ratePerKm-error" [attr.aria-invalid]="!!fieldError('ratePerKm', 'Rate per km')" />
+          <span id="ratePerKm-hint" class="field__hint">Optional — leave empty to use the freight rate of the assigned vehicle type.</span>
+          <span id="ratePerKm-error" class="field__error">{{ fieldError('ratePerKm', 'Rate per km') }}</span>
+        </div>
+
+        <fieldset formArrayName="additionalCharges">
+          <legend>Additional charges</legend>
+          @for (charge of charges.controls; track charge; let i = $index) {
+            <div class="form-grid charge-row" [formGroupName]="i">
+              <div class="field">
+                <label class="field__label required" [for]="'charge-desc-' + i">Description</label>
+                <input class="input" [id]="'charge-desc-' + i" formControlName="description" />
+                <span class="field__error">{{ fieldError('additionalCharges.' + i + '.description', 'Description') }}</span>
+              </div>
+              <div class="field">
+                <label class="field__label required" [for]="'charge-amount-' + i">Amount (PLN)</label>
+                <input class="input" type="number" min="0" step="0.01" [id]="'charge-amount-' + i" formControlName="amount" />
+                <span class="field__error">{{ fieldError('additionalCharges.' + i + '.amount', 'Amount') }}</span>
+              </div>
+              <div class="field">
+                <span class="field__label">&nbsp;</span>
+                <button type="button" class="btn btn--secondary btn--sm" (click)="removeCharge(i)" [attr.aria-label]="'Remove charge ' + (i + 1)">Remove</button>
+              </div>
+            </div>
+          } @empty {
+            <p class="muted">No additional charges.</p>
+          }
+          <button type="button" class="btn btn--secondary btn--sm" (click)="addCharge()">+ Add charge</button>
+        </fieldset>
+
+        <div class="form__footer">
+          <a class="btn btn--secondary" [routerLink]="['/transport-orders', o.id]">Cancel</a>
+          <button type="submit" class="btn btn--primary" [disabled]="saving() || !canSettle()">
+            {{ saving() ? 'Creating…' : 'Create settlement' }}
+          </button>
+        </div>
+      </form>
+
+      <section class="card" aria-labelledby="preview-title" aria-live="polite">
+        <h2 id="preview-title">Cost preview</h2>
+        <dl class="summary">
+          <dt>Distance</dt>
+          <dd>{{ o.distanceKm | number: '1.0-2' }} km</dd>
+          <dt>Base cost</dt>
+          <dd data-preview="base">{{ preview().baseCost === null ? 'per freight rate' : (preview().baseCost | currency: 'PLN' : 'code' : '1.2-2') }}</dd>
+          <dt>Additional charges</dt>
+          <dd data-preview="charges">{{ preview().chargesTotal | currency: 'PLN' : 'code' : '1.2-2' }}</dd>
+          <dt class="summary__total">Estimated total</dt>
+          <dd class="summary__total" data-preview="total">{{ preview().totalCost === null ? '—' : (preview().totalCost | currency: 'PLN' : 'code' : '1.2-2') }}</dd>
+        </dl>
+        <p class="field__hint">Preview only. Final amounts are calculated by the server (rounded half away from zero to 2 decimals).</p>
+      </section>
+    </div>
+  }
+</section>
+

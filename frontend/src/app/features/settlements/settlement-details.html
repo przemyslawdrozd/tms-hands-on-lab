@@ -1,0 +1,63 @@
+<section class="page" aria-labelledby="settlement-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/settlements">Settlements</a> / Details</nav>
+
+  @if (loading() && !settlement()) {
+    <app-loading label="Loading settlement…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Could not load the settlement" [retryable]="true" (retry)="load()" />
+  } @else if (settlement(); as s) {
+    <header class="page__header">
+      <div>
+        <h1 id="settlement-title" class="page__title">Settlement #{{ s.id }}</h1>
+        <p class="page__subtitle">
+          <a class="mono" [routerLink]="['/transport-orders', s.transportOrderId]">{{ s.orderNumber }}</a> · {{ s.customerName }}
+          · created {{ s.createdAt | date: 'yyyy-MM-dd HH:mm' }}
+        </p>
+      </div>
+    </header>
+
+    <div class="grid grid--2">
+      <section class="card card--flush" aria-labelledby="charges-title">
+        <div class="card__header"><h2 id="charges-title">Additional charges</h2></div>
+        @if (s.additionalCharges.length === 0) {
+          <p class="empty">No additional charges.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="table" aria-describedby="charges-title">
+              <thead>
+                <tr>
+                  <th scope="col">Description</th>
+                  <th scope="col" class="num">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of s.additionalCharges; track c.id) {
+                  <tr>
+                    <td>{{ c.description }}</td>
+                    <td class="num">{{ c.amount | currency: s.currency : 'code' : '1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="cost-title">
+        <h2 id="cost-title">Cost summary</h2>
+        <dl class="summary">
+          <dt>Distance</dt>
+          <dd>{{ s.distanceKm | number: '1.0-2' }} km</dd>
+          <dt>Rate per km</dt>
+          <dd>{{ s.ratePerKm | currency: s.currency : 'code' : '1.2-4' }}</dd>
+          <dt>Base cost</dt>
+          <dd>{{ s.baseCost | currency: s.currency : 'code' : '1.2-2' }}</dd>
+          <dt>Additional charges</dt>
+          <dd>{{ s.additionalChargesTotal | currency: s.currency : 'code' : '1.2-2' }}</dd>
+          <dt class="summary__total">Total cost</dt>
+          <dd class="summary__total">{{ s.totalCost | currency: s.currency : 'code' : '1.2-2' }}</dd>
+        </dl>
+      </section>
+    </div>
+  }
+</section>

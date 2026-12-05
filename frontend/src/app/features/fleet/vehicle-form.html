@@ -1,0 +1,82 @@
+<section class="page" aria-labelledby="vehicle-form-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/fleet">Fleet</a> /
+    @if (isEdit()) {
+      <a [routerLink]="['/fleet', id()]">{{ vehicle()?.registrationNumber ?? 'Vehicle' }}</a> / Edit
+    } @else {
+      New
+    }
+  </nav>
+  <header class="page__header">
+    <h1 id="vehicle-form-title" class="page__title">
+      {{ isEdit() ? 'Edit vehicle ' + (vehicle()?.registrationNumber ?? '') : 'Add vehicle' }}
+    </h1>
+  </header>
+
+  @if (loading()) {
+    <app-loading label="Loading vehicle…" />
+  } @else if (loadError()) {
+    <app-error-state [error]="loadError()" heading="Could not load the vehicle" [retryable]="true" (retry)="load()" />
+  } @else {
+    <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="vehicle-form-title">
+      @if (saveError()) {
+        <app-error-state [error]="saveError()" heading="The vehicle could not be saved" />
+      }
+      <div class="form-grid">
+        <div class="field">
+          <label class="field__label required" for="registrationNumber">Registration number</label>
+          <input id="registrationNumber" class="input mono" formControlName="registrationNumber"
+            [attr.aria-invalid]="!!fieldError('registrationNumber')" aria-describedby="registrationNumber-error" />
+          <span id="registrationNumber-error" class="field__error">{{ fieldError('registrationNumber') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label required" for="manufacturer">Manufacturer</label>
+          <input id="manufacturer" class="input" formControlName="manufacturer"
+            [attr.aria-invalid]="!!fieldError('manufacturer')" aria-describedby="manufacturer-error" />
+          <span id="manufacturer-error" class="field__error">{{ fieldError('manufacturer') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label required" for="model">Model</label>
+          <input id="model" class="input" formControlName="model"
+            [attr.aria-invalid]="!!fieldError('model')" aria-describedby="model-error" />
+          <span id="model-error" class="field__error">{{ fieldError('model') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label required" for="vehicleType">Vehicle type</label>
+          <select id="vehicleType" class="select" formControlName="vehicleType"
+            [attr.aria-invalid]="!!fieldError('vehicleType')" aria-describedby="vehicleType-error">
+            <option value="" disabled>Select a type…</option>
+            @for (t of vehicleTypes; track t) {
+              <option [value]="t">{{ t | humanize }}</option>
+            }
+          </select>
+          <span id="vehicleType-error" class="field__error">{{ fieldError('vehicleType') }}</span>
+        </div>
+        <div class="field">
+          <label class="field__label required" for="maxCapacityKg">Max. capacity (kg)</label>
+          <input id="maxCapacityKg" class="input" type="number" min="0" step="1" formControlName="maxCapacityKg"
+            [attr.aria-invalid]="!!fieldError('maxCapacityKg')" aria-describedby="maxCapacityKg-error" />
+          <span id="maxCapacityKg-error" class="field__error">{{ fieldError('maxCapacityKg') }}</span>
+        </div>
+        @if (isEdit()) {
+          <div class="field">
+            <label class="field__label required" for="status">Status</label>
+            <select id="status" class="select" formControlName="status" aria-describedby="status-hint status-error">
+              @for (s of statusOptions(); track s) {
+                <option [value]="s">{{ s | humanize }}</option>
+              }
+            </select>
+            <span id="status-hint" class="field__hint">Reserved / In transit are managed by the system.</span>
+            <span id="status-error" class="field__error">{{ fieldError('status') }}</span>
+          </div>
+        }
+      </div>
+      <div class="form__footer">
+        <a class="btn btn--secondary" [routerLink]="isEdit() ? ['/fleet', id()] : ['/fleet']">Cancel</a>
+        <button type="submit" class="btn btn--primary" [disabled]="saving()">
+          {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Add vehicle' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

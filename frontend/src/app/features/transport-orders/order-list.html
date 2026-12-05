@@ -1,0 +1,83 @@
+<section class="page" aria-labelledby="orders-title">
+  <header class="page__header">
+    <div>
+      <h1 id="orders-title" class="page__title">Transport orders</h1>
+      <p class="page__subtitle">Create, approve, assign and follow transport orders through their lifecycle.</p>
+    </div>
+    <a class="btn btn--primary" routerLink="/transport-orders/new">+ New order</a>
+  </header>
+
+  <div class="card">
+    <div class="filters" role="search">
+      <div class="field">
+        <label class="field__label" for="order-status-filter">Status</label>
+        <select
+          id="order-status-filter"
+          class="select"
+          [value]="selectedStatus() ?? ''"
+          (change)="onStatusChange($any($event.target).value)"
+        >
+          <option value="">All statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="s === selectedStatus()">{{ s | humanize }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="order-search">Search</label>
+        <input
+          id="order-search"
+          class="input"
+          type="search"
+          placeholder="Order, customer, city, vehicle…"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </div>
+      <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="card card--flush">
+    @if (loading()) {
+      <app-loading label="Loading transport orders…" />
+    } @else if (error()) {
+      <div class="card"><app-error-state [error]="error()" heading="Could not load transport orders" [retryable]="true" (retry)="load()" /></div>
+    } @else if (filtered().length === 0) {
+      <p class="empty">No transport orders match the current filter.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-describedby="orders-title">
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Route</th>
+              <th scope="col" class="num">Cargo (kg)</th>
+              <th scope="col" class="num">Distance (km)</th>
+              <th scope="col">Pickup</th>
+              <th scope="col">Delivery</th>
+              <th scope="col">Vehicle</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of filtered(); track o.id) {
+              <tr>
+                <td><a class="mono" [routerLink]="['/transport-orders', o.id]">{{ o.orderNumber }}</a></td>
+                <td>{{ o.customerName }}</td>
+                <td>{{ o.origin }} → {{ o.destination }}</td>
+                <td class="num">{{ o.cargoWeightKg | number: '1.0-2' }}</td>
+                <td class="num">{{ o.distanceKm | number: '1.0-2' }}</td>
+                <td class="nowrap">{{ o.plannedPickupDate | date: 'yyyy-MM-dd HH:mm' }}</td>
+                <td class="nowrap">{{ o.plannedDeliveryDate | date: 'yyyy-MM-dd HH:mm' }}</td>
+                <td>{{ o.assignedVehicleRegistration ?? '—' }}</td>
+                <td><app-status-badge [status]="o.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

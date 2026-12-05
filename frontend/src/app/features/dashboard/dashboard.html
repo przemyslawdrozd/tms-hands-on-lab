@@ -1,0 +1,83 @@
+<section class="page" aria-labelledby="dashboard-title">
+  <header class="page__header">
+    <div>
+      <h1 id="dashboard-title" class="page__title">Dashboard</h1>
+      <p class="page__subtitle">Operational overview of orders, shipments, fleet and costs.</p>
+    </div>
+    <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">
+      Refresh
+    </button>
+  </header>
+
+  @if (loading() && !summary()) {
+    <app-loading label="Loading dashboard…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Could not load the dashboard" [retryable]="true" (retry)="load()" />
+  } @else if (summary(); as s) {
+    <div class="grid grid--kpi" role="list" aria-label="Key figures">
+      <a class="kpi" role="listitem" routerLink="/transport-orders" data-kpi="total">
+        <span class="kpi__label">Total orders</span>
+        <span class="kpi__value">{{ s.totalTransportOrders | number }}</span>
+      </a>
+      <a class="kpi kpi--neutral" role="listitem" routerLink="/transport-orders" [queryParams]="{ status: 'Draft' }" data-kpi="draft">
+        <span class="kpi__label">Draft orders</span>
+        <span class="kpi__value">{{ s.draftOrders | number }}</span>
+      </a>
+      <a class="kpi kpi--info" role="listitem" routerLink="/transport-orders" [queryParams]="{ status: 'Approved' }" data-kpi="approved">
+        <span class="kpi__label">Approved orders</span>
+        <span class="kpi__value">{{ s.approvedOrders | number }}</span>
+      </a>
+      <a class="kpi kpi--warning" role="listitem" routerLink="/tracking" data-kpi="active">
+        <span class="kpi__label">Active shipments</span>
+        <span class="kpi__value">{{ s.activeShipments | number }}</span>
+      </a>
+      <a class="kpi kpi--success" role="listitem" routerLink="/tracking" [queryParams]="{ status: 'Delivered' }" data-kpi="delivered">
+        <span class="kpi__label">Delivered shipments</span>
+        <span class="kpi__value">{{ s.deliveredShipments | number }}</span>
+      </a>
+      <a class="kpi kpi--success" role="listitem" routerLink="/fleet" [queryParams]="{ status: 'Available' }" data-kpi="vehicles">
+        <span class="kpi__label">Available vehicles</span>
+        <span class="kpi__value">{{ s.availableVehicles | number }}</span>
+      </a>
+      <a class="kpi kpi--settled" role="listitem" routerLink="/settlements" data-kpi="costs">
+        <span class="kpi__label">Total transport costs</span>
+        <span class="kpi__value">{{ s.totalTransportCosts | currency: s.currency : 'code' : '1.2-2' }}</span>
+      </a>
+    </div>
+
+    <section class="card card--flush" aria-labelledby="recent-title">
+      <div class="card__header">
+        <h2 id="recent-title">Recent transport orders</h2>
+        <a routerLink="/transport-orders">View all</a>
+      </div>
+      @if (s.recentTransportOrders.length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Customer</th>
+                <th scope="col">Route</th>
+                <th scope="col">Pickup</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of s.recentTransportOrders; track o.id) {
+                <tr>
+                  <td><a class="mono" [routerLink]="['/transport-orders', o.id]">{{ o.orderNumber }}</a></td>
+                  <td>{{ o.customerName }}</td>
+                  <td>{{ o.origin }} → {{ o.destination }}</td>
+                  <td class="nowrap">{{ o.plannedPickupDate | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td><app-status-badge [status]="o.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">No transport orders yet.</p>
+      }
+    </section>
+  }
+</section>

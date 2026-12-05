@@ -1,0 +1,108 @@
+<section class="page" aria-labelledby="order-form-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/transport-orders">Transport orders</a> /
+    @if (isEdit()) {
+      <a [routerLink]="['/transport-orders', id()]">{{ order()?.orderNumber ?? 'Order' }}</a> / Edit
+    } @else {
+      New
+    }
+  </nav>
+  <header class="page__header">
+    <h1 id="order-form-title" class="page__title">
+      {{ isEdit() ? 'Edit transport order ' + (order()?.orderNumber ?? '') : 'New transport order' }}
+    </h1>
+  </header>
+
+  @if (loading()) {
+    <app-loading label="Loading transport order…" />
+  } @else if (loadError()) {
+    <app-error-state [error]="loadError()" heading="Could not load the transport order" [retryable]="true" (retry)="load()" />
+  } @else {
+    @if (!editable()) {
+      <div class="alert alert--warning" role="alert">
+        Only Draft orders can be edited. This order is {{ order()?.status }}.
+      </div>
+    }
+    <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="order-form-title">
+      @if (saveError()) {
+        <app-error-state [error]="saveError()" heading="The order could not be saved" />
+      }
+      <fieldset>
+        <legend>Customer &amp; route</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label required" for="customerName">Customer</label>
+            <input id="customerName" class="input" formControlName="customerName" autocomplete="organization"
+              [attr.aria-invalid]="!!fieldError('customerName')" aria-describedby="customerName-error" />
+            <span id="customerName-error" class="field__error">{{ fieldError('customerName') }}</span>
+          </div>
+          <div class="field">
+            <label class="field__label required" for="origin">Origin</label>
+            <input id="origin" class="input" formControlName="origin"
+              [attr.aria-invalid]="!!fieldError('origin')" aria-describedby="origin-error" />
+            <span id="origin-error" class="field__error">{{ fieldError('origin') }}</span>
+          </div>
+          <div class="field">
+            <label class="field__label required" for="destination">Destination</label>
+            <input id="destination" class="input" formControlName="destination"
+              [attr.aria-invalid]="!!fieldError('destination')" aria-describedby="destination-error" />
+            <span id="destination-error" class="field__error">{{ fieldError('destination') }}</span>
+          </div>
+          <div class="field">
+            <label class="field__label required" for="distanceKm">Distance (km)</label>
+            <input id="distanceKm" class="input" type="number" min="0" step="0.1" formControlName="distanceKm"
+              [attr.aria-invalid]="!!fieldError('distanceKm')" aria-describedby="distanceKm-error" />
+            <span id="distanceKm-error" class="field__error">{{ fieldError('distanceKm') }}</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Cargo</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label required" for="cargoDescription">Cargo description</label>
+            <input id="cargoDescription" class="input" formControlName="cargoDescription"
+              [attr.aria-invalid]="!!fieldError('cargoDescription')" aria-describedby="cargoDescription-error" />
+            <span id="cargoDescription-error" class="field__error">{{ fieldError('cargoDescription') }}</span>
+          </div>
+          <div class="field">
+            <label class="field__label required" for="cargoWeightKg">Cargo weight (kg)</label>
+            <input id="cargoWeightKg" class="input" type="number" min="0" step="1" formControlName="cargoWeightKg"
+              [attr.aria-invalid]="!!fieldError('cargoWeightKg')" aria-describedby="cargoWeightKg-error" />
+            <span id="cargoWeightKg-error" class="field__error">{{ fieldError('cargoWeightKg') }}</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Schedule</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label class="field__label required" for="plannedPickupDate">Planned pickup</label>
+            <input id="plannedPickupDate" class="input" type="datetime-local" formControlName="plannedPickupDate"
+              [attr.aria-invalid]="!!fieldError('plannedPickupDate')" aria-describedby="plannedPickupDate-error" />
+            <span id="plannedPickupDate-error" class="field__error">{{ fieldError('plannedPickupDate') }}</span>
+          </div>
+          <div class="field">
+            <label class="field__label required" for="plannedDeliveryDate">Planned delivery</label>
+            <input id="plannedDeliveryDate" class="input" type="datetime-local" formControlName="plannedDeliveryDate"
+              [attr.aria-invalid]="!!fieldError('plannedDeliveryDate') || deliveryBeforePickup" aria-describedby="plannedDeliveryDate-error" />
+            <span id="plannedDeliveryDate-error" class="field__error">
+              {{ fieldError('plannedDeliveryDate') ?? (deliveryBeforePickup ? 'Planned delivery must be after planned pickup.' : '') }}
+            </span>
+          </div>
+        </div>
+        <p class="field__hint">Times are entered in your local time zone and stored in UTC.</p>
+      </fieldset>
+
+      <div class="form__footer">
+        <a class="btn btn--secondary" [routerLink]="isEdit() ? ['/transport-orders', id()] : ['/transport-orders']">Cancel</a>
+        <button type="submit" class="btn btn--primary" [disabled]="saving() || !editable()">
+          {{ saving() ? 'Saving…' : isEdit() ? 'Save changes' : 'Create order' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
+

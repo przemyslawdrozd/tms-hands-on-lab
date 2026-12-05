@@ -1,0 +1,43 @@
+[
+  { "id": 1, "shipmentId": 1, "eventType": "ShipmentStarted", "location": "Wrocław", "description": "Shipment started for transport order TO-2026-0001 with vehicle DW 304LD.", "timestamp": "2026-11-03T07:10:00Z" },
+  { "id": 2, "shipmentId": 1, "eventType": "VehicleDeparted", "location": "Wrocław", "description": "Vehicle departed from the loading dock.", "timestamp": "2026-11-03T07:40:00Z" },
+  { "id": 3, "shipmentId": 1, "eventType": "LocationUpdated", "location": "Łódź", "description": "Passing Łódź ring road, on schedule.", "timestamp": "2026-11-03T12:30:00Z" },
+  { "id": 4, "shipmentId": 1, "eventType": "ShipmentDelivered", "location": "Warszawa", "description": "Shipment delivered to consignee in Warszawa.", "timestamp": "2026-11-04T14:30:00Z" },
+
+  { "id": 5, "shipmentId": 2, "eventType": "ShipmentStarted", "location": "Poznań", "description": "Shipment started for transport order TO-2026-0002 with vehicle PO 203KC.", "timestamp": "2026-11-06T06:05:00Z" },
+  { "id": 6, "shipmentId": 2, "eventType": "VehicleDeparted", "location": "Poznań", "description": "Vehicle departed from the customer warehouse.", "timestamp": "2026-11-06T06:30:00Z" },
+  { "id": 7, "shipmentId": 2, "eventType": "ShipmentDelivered", "location": "Gdańsk", "description": "Shipment delivered to consignee in Gdańsk.", "timestamp": "2026-11-07T13:10:00Z" },
+
+  { "id": 8, "shipmentId": 3, "eventType": "ShipmentStarted", "location": "Kraków", "description": "Shipment started for transport order TO-2026-0003 with vehicle GD 507NG.", "timestamp": "2026-11-10T05:05:00Z" },
+  { "id": 9, "shipmentId": 3, "eventType": "VehicleDeparted", "location": "Kraków", "description": "Reefer departed, cargo temperature +4°C.", "timestamp": "2026-11-10T05:20:00Z" },
+  { "id": 10, "shipmentId": 3, "eventType": "ShipmentDelivered", "location": "Katowice", "description": "Shipment delivered to consignee in Katowice.", "timestamp": "2026-11-10T11:40:00Z" },
+
+  { "id": 11, "shipmentId": 4, "eventType": "ShipmentStarted", "location": "Łódź", "description": "Shipment started for transport order TO-2026-0004 with vehicle WE 102TB.", "timestamp": "2026-11-20T07:15:00Z" },
+  { "id": 12, "shipmentId": 4, "eventType": "VehicleDeparted", "location": "Łódź", "description": "Vehicle departed from the steel service centre.", "timestamp": "2026-11-20T07:45:00Z" },
+  { "id": 13, "shipmentId": 4, "eventType": "ShipmentDelayed", "location": "Wrocław", "description": "Delayed by heavy traffic at the city entrance, ETA +1 h.", "timestamp": "2026-11-21T09:00:00Z" },
+  { "id": 14, "shipmentId": 4, "eventType": "ShipmentDelivered", "location": "Wrocław", "description": "Shipment delivered to consignee in Wrocław.", "timestamp": "2026-11-21T12:40:00Z" },
+
+  { "id": 15, "shipmentId": 5, "eventType": "ShipmentStarted", "location": "Warszawa", "description": "Shipment started for transport order TO-2026-0005 with vehicle WE 101TA.", "timestamp": "2026-11-24T06:40:00Z" },
+  { "id": 16, "shipmentId": 5, "eventType": "VehicleDeparted", "location": "Warszawa", "description": "Van departed from the distribution centre.", "timestamp": "2026-11-24T07:00:00Z" },
+  { "id": 17, "shipmentId": 5, "eventType": "ShipmentDelivered", "location": "Kraków", "description": "Shipment delivered to consignee in Kraków.", "timestamp": "2026-11-25T11:50:00Z" },
+
+  { "id": 18, "shipmentId": 6, "eventType": "ShipmentStarted", "location": "Wrocław", "description": "Shipment started for transport order TO-2026-0008 with vehicle DW 304LD.", "timestamp": "2026-12-02T06:00:00Z" },
+  { "id": 19, "shipmentId": 6, "eventType": "VehicleDeparted", "location": "Wrocław", "description": "Vehicle departed with steel coils.", "timestamp": "2026-12-02T06:30:00Z" },
+  { "id": 20, "shipmentId": 6, "eventType": "LocationUpdated", "location": "Poznań", "description": "Mandatory driver rest stop near Poznań.", "timestamp": "2026-12-03T11:00:00Z" },
+
+  { "id": 21, "shipmentId": 7, "eventType": "ShipmentStarted", "location": "Poznań", "description": "Shipment started for transport order TO-2026-0009 with vehicle DW 305LE.", "timestamp": "2026-12-02T07:00:00Z" },
+  { "id": 22, "shipmentId": 7, "eventType": "VehicleDeparted", "location": "Poznań", "description": "Vehicle departed from the grocery hub.", "timestamp": "2026-12-02T07:25:00Z" },
+  { "id": 23, "shipmentId": 7, "eventType": "LocationUpdated", "location": "Łódź", "description": "Passing Łódź, on schedule.", "timestamp": "2026-12-03T09:30:00Z" },
+  { "id": 24, "shipmentId": 7, "eventType": "ShipmentDelayed", "location": "Katowice", "description": "Road works on the motorway, ETA +3 h.", "timestamp": "2026-12-04T08:00:00Z" },
+
+  { "id": 25, "shipmentId": 8, "eventType": "ShipmentStarted", "location": "Warszawa", "description": "Shipment started for transport order TO-2026-0010 with vehicle KR 406MF.", "timestamp": "2026-12-03T08:00:00Z" },
+  { "id": 26, "shipmentId": 8, "eventType": "VehicleDeparted", "location": "Warszawa", "description": "Vehicle departed from the furniture warehouse.", "timestamp": "2026-12-03T08:20:00Z" },
+
+  { "id": 27, "shipmentId": 9, "eventType": "ShipmentStarted", "location": "Gdańsk", "description": "Shipment started for transport order TO-2026-0011 with vehicle GD 507NG.", "timestamp": "2026-12-03T05:00:00Z" },
+  { "id": 28, "shipmentId": 9, "eventType": "VehicleDeparted", "location": "Gdańsk", "description": "Reefer departed, cargo temperature -18°C.", "timestamp": "2026-12-03T05:30:00Z" },
+  { "id": 29, "shipmentId": 9, "eventType": "LocationUpdated", "location": "Warszawa", "description": "Waiting for the unloading slot at the cold store outside Warszawa.", "timestamp": "2026-12-04T07:15:00Z" },
+
+  { "id": 30, "shipmentId": 10, "eventType": "ShipmentStarted", "location": "Katowice", "description": "Shipment started for transport order TO-2026-0012 with vehicle LD 608PH.", "timestamp": "2026-12-03T09:00:00Z" },
+  { "id": 31, "shipmentId": 10, "eventType": "VehicleDeparted", "location": "Katowice", "description": "Van departed from the parcel sorting centre.", "timestamp": "2026-12-03T09:15:00Z" },
+  { "id": 32, "shipmentId": 10, "eventType": "LocationUpdated", "location": "Wrocław", "description": "Intermediate parcel drop-off completed in Wrocław.", "timestamp": "2026-12-04T07:45:00Z" }
+]

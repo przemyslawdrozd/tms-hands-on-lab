@@ -1,0 +1,66 @@
+<section class="page" aria-labelledby="fleet-title">
+  <header class="page__header">
+    <div>
+      <h1 id="fleet-title" class="page__title">Fleet</h1>
+      <p class="page__subtitle">Vehicles, capacity, status and availability.</p>
+    </div>
+    <a class="btn btn--primary" routerLink="/fleet/new">+ Add vehicle</a>
+  </header>
+
+  <div class="card">
+    <div class="filters" role="search">
+      <div class="field">
+        <label class="field__label" for="vehicle-status-filter">Status</label>
+        <select id="vehicle-status-filter" class="select" (change)="onStatusChange($any($event.target).value)">
+          <option value="" [selected]="!selectedStatus()">All statuses</option>
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="s === selectedStatus()">{{ s | humanize }}</option>
+          }
+        </select>
+      </div>
+      <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">Refresh</button>
+      @if (!loading() && !error()) {
+        <span class="muted">{{ vehicles().length }} vehicles · total capacity {{ totalCapacityKg() | number: '1.0-0' }} kg</span>
+      }
+    </div>
+  </div>
+
+  <div class="card card--flush">
+    @if (loading()) {
+      <app-loading label="Loading vehicles…" />
+    } @else if (error()) {
+      <div class="card"><app-error-state [error]="error()" heading="Could not load vehicles" [retryable]="true" (retry)="load()" /></div>
+    } @else if (vehicles().length === 0) {
+      <p class="empty">No vehicles match the current filter.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-describedby="fleet-title">
+          <thead>
+            <tr>
+              <th scope="col">Registration</th>
+              <th scope="col">Manufacturer / model</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="num">Capacity (kg)</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of vehicles(); track v.id) {
+              <tr>
+                <td><a class="mono" [routerLink]="['/fleet', v.id]">{{ v.registrationNumber }}</a></td>
+                <td>{{ v.manufacturer }} {{ v.model }}</td>
+                <td>{{ v.vehicleType | humanize }}</td>
+                <td class="num">{{ v.maxCapacityKg | number: '1.0-2' }}</td>
+                <td><app-status-badge [status]="v.status" /></td>
+                <td class="text-right"><a class="btn btn--link btn--sm" [routerLink]="['/fleet', v.id, 'edit']" [attr.aria-label]="'Edit ' + v.registrationNumber">Edit</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <app-vehicle-availability />
+</section>

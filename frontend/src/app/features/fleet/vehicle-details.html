@@ -1,0 +1,78 @@
+<section class="page" aria-labelledby="vehicle-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/fleet">Fleet</a> / Details</nav>
+
+  @if (loading() && !vehicle()) {
+    <app-loading label="Loading vehicle…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Could not load the vehicle" [retryable]="true" (retry)="load()" />
+  } @else if (vehicle(); as v) {
+    <header class="page__header">
+      <div>
+        <h1 id="vehicle-title" class="page__title">
+          <span class="mono">{{ v.registrationNumber }}</span>
+          <app-status-badge [status]="v.status" />
+        </h1>
+        <p class="page__subtitle">{{ v.manufacturer }} {{ v.model }} · {{ v.vehicleType | humanize }}</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn--secondary" [routerLink]="['/fleet', v.id, 'edit']">Edit vehicle</a>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="vehicle-info-title">
+      <h2 id="vehicle-info-title">Vehicle</h2>
+      <dl class="dl">
+        <dt>Registration</dt>
+        <dd class="mono">{{ v.registrationNumber }}</dd>
+        <dt>Manufacturer</dt>
+        <dd>{{ v.manufacturer }}</dd>
+        <dt>Model</dt>
+        <dd>{{ v.model }}</dd>
+        <dt>Type</dt>
+        <dd>{{ v.vehicleType | humanize }}</dd>
+        <dt>Max. capacity</dt>
+        <dd>{{ v.maxCapacityKg | number: '1.0-2' }} kg</dd>
+        <dt>Status</dt>
+        <dd><app-status-badge [status]="v.status" /></dd>
+        <dt>Last updated</dt>
+        <dd>{{ v.updatedAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+      </dl>
+    </section>
+
+    <section class="card card--flush" aria-labelledby="reservations-title">
+      <div class="card__header">
+        <h2 id="reservations-title">Reservation history</h2>
+      </div>
+      @if (reservations().length === 0) {
+        <p class="empty">This vehicle has no reservations.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="table" aria-describedby="reservations-title">
+            <thead>
+              <tr>
+                <th scope="col">Order</th>
+                <th scope="col">Starts</th>
+                <th scope="col">Ends</th>
+                <th scope="col">Status</th>
+                <th scope="col">Created</th>
+                <th scope="col">Released</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of reservations(); track r.id) {
+                <tr>
+                  <td><a class="mono" [routerLink]="['/transport-orders', r.transportOrderId]">{{ r.orderNumber }}</a></td>
+                  <td class="nowrap">{{ r.startsAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td class="nowrap">{{ r.endsAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td><app-status-badge [status]="r.status" /></td>
+                  <td class="nowrap">{{ r.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+                  <td class="nowrap">{{ r.releasedAt ? (r.releasedAt | date: 'yyyy-MM-dd HH:mm') : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>

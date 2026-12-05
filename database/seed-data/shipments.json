@@ -1,0 +1,12 @@
+[
+  { "id": 1, "transportOrderId": 1, "vehicleId": 4, "status": "Delivered", "startedAt": "2026-11-03T07:10:00Z", "deliveredAt": "2026-11-04T14:30:00Z" },
+  { "id": 2, "transportOrderId": 2, "vehicleId": 3, "status": "Delivered", "startedAt": "2026-11-06T06:05:00Z", "deliveredAt": "2026-11-07T13:10:00Z" },
+  { "id": 3, "transportOrderId": 3, "vehicleId": 7, "status": "Delivered", "startedAt": "2026-11-10T05:05:00Z", "deliveredAt": "2026-11-10T11:40:00Z" },
+  { "id": 4, "transportOrderId": 4, "vehicleId": 2, "status": "Delivered", "startedAt": "2026-11-20T07:15:00Z", "deliveredAt": "2026-11-21T12:40:00Z" },
+  { "id": 5, "transportOrderId": 5, "vehicleId": 1, "status": "Delivered", "startedAt": "2026-11-24T06:40:00Z", "deliveredAt": "2026-11-25T11:50:00Z" },
+  { "id": 6, "transportOrderId": 8, "vehicleId": 4, "status": "InTransit", "startedAt": "2026-12-02T06:00:00Z", "deliveredAt": null },
+  { "id": 7, "transportOrderId": 9, "vehicleId": 5, "status": "InTransit", "startedAt": "2026-12-02T07:00:00Z", "deliveredAt": null },
+  { "id": 8, "transportOrderId": 10, "vehicleId": 6, "status": "InTransit", "startedAt": "2026-12-03T08:00:00Z", "deliveredAt": null },
+  { "id": 9, "transportOrderId": 11, "vehicleId": 7, "status": "InTransit", "startedAt": "2026-12-03T05:00:00Z", "deliveredAt": null },
+  { "id": 10, "transportOrderId": 12, "vehicleId": 8, "status": "InTransit", "startedAt": "2026-12-03T09:00:00Z", "deliveredAt": null }
+]

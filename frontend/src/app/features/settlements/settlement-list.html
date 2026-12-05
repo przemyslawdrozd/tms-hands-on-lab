@@ -1,0 +1,62 @@
+<section class="page" aria-labelledby="settlements-title">
+  <header class="page__header">
+    <div>
+      <h1 id="settlements-title" class="page__title">Settlements</h1>
+      <p class="page__subtitle">Transport costs of delivered orders. Settle a delivered order from its details page.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn--secondary" routerLink="/transport-orders" [queryParams]="{ status: 'Delivered' }">Orders awaiting settlement</a>
+      <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">Refresh</button>
+    </div>
+  </header>
+
+  <div class="card card--flush">
+    @if (loading()) {
+      <app-loading label="Loading settlements…" />
+    } @else if (error()) {
+      <div class="card"><app-error-state [error]="error()" heading="Could not load settlements" [retryable]="true" (retry)="load()" /></div>
+    } @else if (settlements().length === 0) {
+      <p class="empty">No settlements yet.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-describedby="settlements-title">
+          <thead>
+            <tr>
+              <th scope="col">Settlement</th>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col" class="num">Distance (km)</th>
+              <th scope="col" class="num">Rate / km</th>
+              <th scope="col" class="num">Base cost</th>
+              <th scope="col" class="num">Charges</th>
+              <th scope="col" class="num">Total</th>
+              <th scope="col">Created</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of settlements(); track s.id) {
+              <tr>
+                <td><a [routerLink]="['/settlements', s.id]">#{{ s.id }}</a></td>
+                <td><a class="mono" [routerLink]="['/transport-orders', s.transportOrderId]">{{ s.orderNumber }}</a></td>
+                <td>{{ s.customerName }}</td>
+                <td class="num">{{ s.distanceKm | number: '1.0-2' }}</td>
+                <td class="num">{{ s.ratePerKm | number: '1.2-4' }}</td>
+                <td class="num">{{ s.baseCost | currency: s.currency : 'code' : '1.2-2' }}</td>
+                <td class="num">{{ s.additionalChargesTotal | currency: s.currency : 'code' : '1.2-2' }}</td>
+                <td class="num"><strong>{{ s.totalCost | currency: s.currency : 'code' : '1.2-2' }}</strong></td>
+                <td class="nowrap">{{ s.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row" colspan="7" class="text-right">Total transport costs</th>
+              <td class="num"><strong>{{ total() | currency: 'PLN' : 'code' : '1.2-2' }}</strong></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  </div>
+</section>

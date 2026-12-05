@@ -1,0 +1,241 @@
+@Tms.Api_HostAddress = http://localhost:5080
+
+# TMS AI Engineering Lab - Phase 1 sample requests.
+# Requests marked "lifecycle" are meant to be executed in order against a freshly seeded
+# database (dotnet run --project src/Tms.Api -- --init-db). Seed order 15 is Approved,
+# order 17 is Approved with 18000 kg cargo, order 18 is Draft, vehicle 1 is an available Van,
+# vehicle 11 is in Maintenance. The new order created below gets id 21.
+
+### Health check
+GET {{Tms.Api_HostAddress}}/health
+
+### OpenAPI document (Development only)
+GET {{Tms.Api_HostAddress}}/openapi/v1.json
+
+### Dashboard summary
+GET {{Tms.Api_HostAddress}}/api/dashboard/summary
+
+### List transport orders
+GET {{Tms.Api_HostAddress}}/api/transport-orders
+
+### Filter transport orders by status
+GET {{Tms.Api_HostAddress}}/api/transport-orders?status=InTransit
+
+### Get transport order
+GET {{Tms.Api_HostAddress}}/api/transport-orders/1
+
+### Lifecycle 1: create transport order (Draft)
+POST {{Tms.Api_HostAddress}}/api/transport-orders
+Content-Type: application/json
+
+{
+  "customerName": "Northwind Traders Polska",
+  "origin": "Wrocław",
+  "destination": "Poznań",
+  "cargoDescription": "Palletised office supplies",
+  "cargoWeightKg": 950,
+  "distanceKm": 180.5,
+  "plannedPickupDate": "2027-03-01T08:00:00Z",
+  "plannedDeliveryDate": "2027-03-02T12:00:00Z"
+}
+
+### Lifecycle 2: update draft order
+PUT {{Tms.Api_HostAddress}}/api/transport-orders/21
+Content-Type: application/json
+
+{
+  "customerName": "Northwind Traders Polska",
+  "origin": "Wrocław",
+  "destination": "Poznań",
+  "cargoDescription": "Palletised office supplies (updated)",
+  "cargoWeightKg": 1000,
+  "distanceKm": 180.5,
+  "plannedPickupDate": "2027-03-01T08:00:00Z",
+  "plannedDeliveryDate": "2027-03-02T12:00:00Z"
+}
+
+### Lifecycle 3: approve order
+POST {{Tms.Api_HostAddress}}/api/transport-orders/21/approve
+
+### Lifecycle 4: available vehicles for the order
+GET {{Tms.Api_HostAddress}}/api/vehicles/available?transportOrderId=21
+
+### Available vehicles for an explicit period and capacity
+GET {{Tms.Api_HostAddress}}/api/vehicles/available?from=2027-03-01T08:00:00Z&to=2027-03-02T12:00:00Z&minCapacityKg=5000
+
+### Lifecycle 5: assign vehicle 1 (creates an active reservation, vehicle becomes Reserved)
+POST {{Tms.Api_HostAddress}}/api/transport-orders/21/assign-vehicle
+Content-Type: application/json
+
+{ "vehicleId": 1 }
+
+### Lifecycle 6: start shipment (order and vehicle become InTransit)
+POST {{Tms.Api_HostAddress}}/api/transport-orders/21/start-shipment
+
+### Lifecycle 7: add tracking event (use the shipment id returned by start-shipment; 11 on fresh seed)
+POST {{Tms.Api_HostAddress}}/api/shipments/11/events
+Content-Type: application/json
+
+{
+  "eventType": "LocationUpdated",
+  "location": "Leszno",
+  "description": "Passed Leszno on S5"
+}
+
+### Lifecycle 8: list tracking events
+GET {{Tms.Api_HostAddress}}/api/shipments/11/events
+
+### Lifecycle 9: deliver shipment (order Delivered, reservation Completed, vehicle Available)
+POST {{Tms.Api_HostAddress}}/api/shipments/11/deliver
+Content-Type: application/json
+
+{
+  "location": "Poznań",
+  "description": "Delivered to customer warehouse"
+}
+
+### Lifecycle 10: create settlement (order becomes Settled)
+POST {{Tms.Api_HostAddress}}/api/transport-orders/21/settlement
+Content-Type: application/json
+
+{
+  "additionalCharges": [
+    { "description": "Unloading assistance", "amount": 62.35 }
+  ]
+}
+
+### Lifecycle 11: repeat settlement -> 409 BR-007
+POST {{Tms.Api_HostAddress}}/api/transport-orders/21/settlement
+Content-Type: application/json
+
+{}
+
+### BR-001: assign vehicle to a Draft order -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/18/assign-vehicle
+Content-Type: application/json
+
+{ "vehicleId": 3 }
+
+### BR-002: cargo (18000 kg) exceeds van capacity (1200 kg) -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/17/assign-vehicle
+Content-Type: application/json
+
+{ "vehicleId": 1 }
+
+### BR-010: vehicle in Maintenance cannot be assigned -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/15/assign-vehicle
+Content-Type: application/json
+
+{ "vehicleId": 11 }
+
+### BR-003: create an overlapping order (same period as order 21), approve it, then assign vehicle 1 while order 21 is Assigned -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders
+Content-Type: application/json
+
+{
+  "customerName": "Contoso Retail",
+  "origin": "Wrocław",
+  "destination": "Łódź",
+  "cargoDescription": "Retail displays",
+  "cargoWeightKg": 400,
+  "distanceKm": 220,
+  "plannedPickupDate": "2027-03-01T14:00:00Z",
+  "plannedDeliveryDate": "2027-03-02T18:00:00Z"
+}
+
+###
+POST {{Tms.Api_HostAddress}}/api/transport-orders/22/approve
+
+###
+POST {{Tms.Api_HostAddress}}/api/transport-orders/22/assign-vehicle
+Content-Type: application/json
+
+{ "vehicleId": 1 }
+
+### BR-004: start shipment for an order that is not Assigned -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/15/start-shipment
+
+### BR-005: cancel an InTransit order -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/8/cancel
+Content-Type: application/json
+
+{ "reason": "Customer request" }
+
+### Cancel an Approved order
+POST {{Tms.Api_HostAddress}}/api/transport-orders/16/cancel
+Content-Type: application/json
+
+{ "reason": "Customer postponed the delivery" }
+
+### BR-006: settle an order that is not Delivered -> 409
+POST {{Tms.Api_HostAddress}}/api/transport-orders/15/settlement
+Content-Type: application/json
+
+{}
+
+### BR-008 / BR-009: validation errors -> 400
+POST {{Tms.Api_HostAddress}}/api/transport-orders
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "origin": "Kraków",
+  "destination": "Gdańsk",
+  "cargoDescription": "Invalid example",
+  "cargoWeightKg": 0,
+  "distanceKm": 560,
+  "plannedPickupDate": "2027-04-02T08:00:00Z",
+  "plannedDeliveryDate": "2027-04-01T08:00:00Z"
+}
+
+### 404: unknown transport order
+GET {{Tms.Api_HostAddress}}/api/transport-orders/99999
+
+### List vehicles
+GET {{Tms.Api_HostAddress}}/api/vehicles
+
+### Filter vehicles by status
+GET {{Tms.Api_HostAddress}}/api/vehicles?status=Available
+
+### Get vehicle
+GET {{Tms.Api_HostAddress}}/api/vehicles/1
+
+### Vehicle reservations
+GET {{Tms.Api_HostAddress}}/api/vehicles/1/reservations
+
+### Create vehicle
+POST {{Tms.Api_HostAddress}}/api/vehicles
+Content-Type: application/json
+
+{
+  "registrationNumber": "WE 999LB",
+  "manufacturer": "Lab Motors",
+  "model": "Cargo 3.5",
+  "vehicleType": "Van",
+  "maxCapacityKg": 1400
+}
+
+### Update vehicle (send to Maintenance)
+PUT {{Tms.Api_HostAddress}}/api/vehicles/3
+Content-Type: application/json
+
+{
+  "registrationNumber": "PO 203KC",
+  "manufacturer": "MAN",
+  "model": "TGL 12.220",
+  "vehicleType": "LightTruck",
+  "maxCapacityKg": 6000,
+  "status": "Maintenance"
+}
+
+### List shipments
+GET {{Tms.Api_HostAddress}}/api/shipments?status=InTransit
+
+### Get shipment
+GET {{Tms.Api_HostAddress}}/api/shipments/1
+
+### List settlements
+GET {{Tms.Api_HostAddress}}/api/settlements
+
+### Get settlement
+GET {{Tms.Api_HostAddress}}/api/settlements/1

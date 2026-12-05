@@ -1,0 +1,133 @@
+<section class="page" aria-labelledby="shipment-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/tracking">Tracking</a> / Shipment</nav>
+
+  @if (loading() && !shipment()) {
+    <app-loading label="Loading shipment…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Could not load the shipment" [retryable]="true" (retry)="load()" />
+  } @else if (shipment(); as s) {
+    <header class="page__header">
+      <div>
+        <h1 id="shipment-title" class="page__title">
+          Shipment #{{ s.id }}
+          <app-status-badge [status]="s.status" />
+        </h1>
+        <p class="page__subtitle">
+          <a class="mono" [routerLink]="['/transport-orders', s.transportOrderId]">{{ s.orderNumber }}</a>
+          · {{ s.customerName }} · {{ s.origin }} → {{ s.destination }}
+        </p>
+      </div>
+      <div class="actions">
+        @if (inTransit()) {
+          <button type="button" class="btn btn--success" (click)="deliverOpen.set(true)" [disabled]="delivering()">Deliver</button>
+        } @else {
+          <a class="btn btn--primary" [routerLink]="['/transport-orders', s.transportOrderId]">View order</a>
+        }
+      </div>
+    </header>
+
+    @if (deliverOpen() && inTransit()) {
+      <section class="card" aria-labelledby="deliver-title">
+        <h2 id="deliver-title">Confirm delivery</h2>
+        <p class="muted">Marks the shipment and order as Delivered, completes the reservation and releases the vehicle.</p>
+        @if (deliverError()) {
+          <app-error-state [error]="deliverError()" heading="Delivery failed" />
+        }
+        <form class="form" [formGroup]="deliverForm" (ngSubmit)="deliver()" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field__label" for="deliver-location">Location (optional)</label>
+              <input id="deliver-location" class="input" formControlName="location" [placeholder]="s.destination" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="deliver-description">Description (optional)</label>
+              <input id="deliver-description" class="input" formControlName="description" />
+            </div>
+          </div>
+          <div class="form__footer">
+            <button type="button" class="btn btn--secondary" (click)="deliverOpen.set(false)">Cancel</button>
+            <button type="submit" class="btn btn--success" [disabled]="delivering()">{{ delivering() ? 'Delivering…' : 'Confirm delivery' }}</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <div class="grid grid--2">
+      <section class="card" aria-labelledby="shipment-info-title">
+        <h2 id="shipment-info-title">Shipment</h2>
+        <dl class="dl">
+          <dt>Order</dt>
+          <dd><a class="mono" [routerLink]="['/transport-orders', s.transportOrderId]">{{ s.orderNumber }}</a></dd>
+          <dt>Customer</dt>
+          <dd>{{ s.customerName }}</dd>
+          <dt>Vehicle</dt>
+          <dd><a class="mono" [routerLink]="['/fleet', s.vehicleId]">{{ s.vehicleRegistration }}</a></dd>
+          <dt>Route</dt>
+          <dd>{{ s.origin }} → {{ s.destination }}</dd>
+          <dt>Started</dt>
+          <dd>{{ s.startedAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          <dt>Delivered</dt>
+          <dd>{{ s.deliveredAt ? (s.deliveredAt | date: 'yyyy-MM-dd HH:mm') : '—' }}</dd>
+        </dl>
+      </section>
+
+      @if (inTransit()) {
+        <section class="card" aria-labelledby="add-event-title">
+          <h2 id="add-event-title">Add tracking event</h2>
+          @if (eventError()) {
+            <app-error-state [error]="eventError()" heading="The event could not be added" />
+          }
+          <form class="form" [formGroup]="eventForm" (ngSubmit)="addEvent()" novalidate aria-labelledby="add-event-title">
+            <div class="form-grid">
+              <div class="field">
+                <label class="field__label required" for="eventType">Event type</label>
+                <select id="eventType" class="select" formControlName="eventType">
+                  @for (t of eventTypes; track t) {
+                    <option [value]="t">{{ t | humanize }}</option>
+                  }
+                </select>
+              </div>
+              <div class="field">
+                <label class="field__label" for="event-timestamp">Timestamp</label>
+                <input id="event-timestamp" class="input" type="datetime-local" formControlName="timestamp" aria-describedby="event-timestamp-hint" />
+                <span id="event-timestamp-hint" class="field__hint">Leave empty to use the current time.</span>
+              </div>
+              <div class="field">
+                <label class="field__label required" for="event-location">Location</label>
+                <input id="event-location" class="input" formControlName="location" aria-describedby="event-location-error" />
+                <span id="event-location-error" class="field__error">{{ fieldError('location', 'Location') }}</span>
+              </div>
+              <div class="field">
+                <label class="field__label required" for="event-description">Description</label>
+                <input id="event-description" class="input" formControlName="description" aria-describedby="event-description-error" />
+                <span id="event-description-error" class="field__error">{{ fieldError('description', 'Description') }}</span>
+              </div>
+            </div>
+            <div class="form__footer">
+              <button type="submit" class="btn btn--primary" [disabled]="savingEvent()">{{ savingEvent() ? 'Adding…' : 'Add event' }}</button>
+            </div>
+          </form>
+        </section>
+      }
+    </div>
+
+    <section class="card" aria-labelledby="timeline-title">
+      <h2 id="timeline-title">Event timeline</h2>
+      @if (events().length === 0) {
+        <p class="empty">No tracking events recorded.</p>
+      } @else {
+        <ol class="timeline">
+          @for (e of events(); track e.id) {
+            <li [class]="'timeline__item timeline__item--' + e.eventType">
+              <strong>{{ e.eventType | humanize }}</strong> — {{ e.location }}
+              <div class="timeline__meta"><time [attr.datetime]="e.timestamp">{{ e.timestamp | date: 'yyyy-MM-dd HH:mm' }}</time></div>
+              @if (e.description) {
+                <div>{{ e.description }}</div>
+              }
+            </li>
+          }
+        </ol>
+      }
+    </section>
+  }
+</section>

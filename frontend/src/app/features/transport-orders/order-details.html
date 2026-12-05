@@ -1,0 +1,190 @@
+<section class="page" aria-labelledby="order-title">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/transport-orders">Transport orders</a> / Details</nav>
+
+  @if (loading() && !order()) {
+    <app-loading label="Loading transport order…" />
+  } @else if (error()) {
+    <app-error-state [error]="error()" heading="Could not load the transport order" [retryable]="true" (retry)="load()" />
+  } @else if (order(); as o) {
+    <header class="page__header">
+      <div>
+        <h1 id="order-title" class="page__title">
+          <span class="mono">{{ o.orderNumber }}</span>
+          <app-status-badge [status]="o.status" />
+        </h1>
+        <p class="page__subtitle">{{ o.customerName }} · {{ o.origin }} → {{ o.destination }}</p>
+      </div>
+      <div class="actions" role="group" aria-label="Order actions">
+        @if (canEdit()) {
+          <a class="btn btn--secondary" [routerLink]="['/transport-orders', o.id, 'edit']">Edit</a>
+        }
+        @if (canApprove()) {
+          <button type="button" class="btn btn--primary" (click)="approve()" [disabled]="busy()">Approve</button>
+        }
+        @if (canAssign()) {
+          <button type="button" class="btn btn--primary" (click)="openAssign()" [disabled]="busy()">Assign vehicle</button>
+        }
+        @if (canStart()) {
+          <button type="button" class="btn btn--success" (click)="startShipment()" [disabled]="busy()">Start shipment</button>
+        }
+        @if (canSettle()) {
+          <a class="btn btn--primary" [routerLink]="['/transport-orders', o.id, 'settle']">Settle</a>
+        }
+        @if (canCancel()) {
+          <button type="button" class="btn btn--danger" (click)="openCancel()" [disabled]="busy()">Cancel order</button>
+        }
+      </div>
+    </header>
+
+    @if (actionError()) {
+      <app-error-state [error]="actionError()" />
+    }
+
+    @if (assignOpen()) {
+      <section class="card" aria-labelledby="assign-title">
+        <div class="card__header">
+          <h2 id="assign-title">Assign vehicle</h2>
+          <button type="button" class="btn btn--link" (click)="assignOpen.set(false)">Close</button>
+        </div>
+        <p class="muted">
+          Vehicles available for {{ o.plannedPickupDate | date: 'yyyy-MM-dd HH:mm' }} –
+          {{ o.plannedDeliveryDate | date: 'yyyy-MM-dd HH:mm' }} with capacity ≥ {{ o.cargoWeightKg | number: '1.0-2' }} kg.
+        </p>
+        @if (vehiclesLoading()) {
+          <app-loading label="Loading available vehicles…" />
+        } @else if (vehiclesError()) {
+          <app-error-state [error]="vehiclesError()" heading="Could not load available vehicles" [retryable]="true" (retry)="loadAvailableVehicles()" />
+        } @else if (vehicles().length === 0) {
+          <p class="empty">No vehicle is available for this order's time window and cargo weight.</p>
+        } @else {
+          <fieldset>
+            <legend>Select a vehicle</legend>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col"><span class="visually-hidden">Select</span></th>
+                    <th scope="col">Registration</th>
+                    <th scope="col">Vehicle</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="num">Capacity (kg)</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (v of vehicles(); track v.id) {
+                    <tr [class.is-selected]="selectedVehicleId() === v.id">
+                      <td>
+                        <input
+                          type="radio"
+                          name="vehicle"
+                          [id]="'vehicle-' + v.id"
+                          [value]="v.id"
+                          [checked]="selectedVehicleId() === v.id"
+                          (change)="selectedVehicleId.set(v.id)"
+                        />
+                      </td>
+                      <td><label class="mono" [for]="'vehicle-' + v.id">{{ v.registrationNumber }}</label></td>
+                      <td>{{ v.manufacturer }} {{ v.model }}</td>
+                      <td>{{ v.vehicleType | humanize }}</td>
+                      <td class="num">{{ v.maxCapacityKg | number: '1.0-2' }}</td>
+                      <td><app-status-badge [status]="v.status" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </fieldset>
+          <div class="form__footer">
+            <button type="button" class="btn btn--secondary" (click)="assignOpen.set(false)">Cancel</button>
+            <button type="button" class="btn btn--primary" (click)="assign()" [disabled]="busy() || selectedVehicleId() === null">
+              Assign selected vehicle
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (cancelOpen()) {
+      <section class="card" aria-labelledby="cancel-title">
+        <h2 id="cancel-title">Cancel order {{ o.orderNumber }}</h2>
+        <p class="muted">Cancelling releases any active vehicle reservation. This cannot be undone.</p>
+        <div class="field">
+          <label class="field__label" for="cancel-reason">Reason (optional)</label>
+          <textarea
+            id="cancel-reason"
+            class="textarea"
+            maxlength="500"
+            [value]="cancelReason()"
+            (input)="cancelReason.set($any($event.target).value)"
+          ></textarea>
+        </div>
+        <div class="form__footer">
+          <button type="button" class="btn btn--secondary" (click)="cancelOpen.set(false)">Keep order</button>
+          <button type="button" class="btn btn--danger" (click)="confirmCancel()" [disabled]="busy()">Confirm cancellation</button>
+        </div>
+      </section>
+    }
+
+    <div class="grid grid--2">
+      <section class="card" aria-labelledby="order-info-title">
+        <h2 id="order-info-title">Order</h2>
+        <dl class="dl">
+          <dt>Customer</dt>
+          <dd>{{ o.customerName }}</dd>
+          <dt>Origin</dt>
+          <dd>{{ o.origin }}</dd>
+          <dt>Destination</dt>
+          <dd>{{ o.destination }}</dd>
+          <dt>Distance</dt>
+          <dd>{{ o.distanceKm | number: '1.0-2' }} km</dd>
+          <dt>Planned pickup</dt>
+          <dd>{{ o.plannedPickupDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          <dt>Planned delivery</dt>
+          <dd>{{ o.plannedDeliveryDate | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          @if (o.cancellationReason) {
+            <dt>Cancellation reason</dt>
+            <dd>{{ o.cancellationReason }}</dd>
+          }
+        </dl>
+      </section>
+      <section class="card" aria-labelledby="order-cargo-title">
+        <h2 id="order-cargo-title">Cargo &amp; execution</h2>
+        <dl class="dl">
+          <dt>Cargo</dt>
+          <dd>{{ o.cargoDescription }}</dd>
+          <dt>Weight</dt>
+          <dd>{{ o.cargoWeightKg | number: '1.0-2' }} kg</dd>
+          <dt>Vehicle</dt>
+          <dd>
+            @if (o.assignedVehicleId) {
+              <a class="mono" [routerLink]="['/fleet', o.assignedVehicleId]">{{ o.assignedVehicleRegistration ?? '#' + o.assignedVehicleId }}</a>
+            } @else {
+              <span class="muted">Not assigned</span>
+            }
+          </dd>
+          <dt>Shipment</dt>
+          <dd>
+            @if (o.shipmentId) {
+              <a [routerLink]="['/tracking', o.shipmentId]">Shipment #{{ o.shipmentId }}</a>
+            } @else {
+              <span class="muted">Not started</span>
+            }
+          </dd>
+          <dt>Settlement</dt>
+          <dd>
+            @if (o.settlementId) {
+              <a [routerLink]="['/settlements', o.settlementId]">Settlement #{{ o.settlementId }}</a>
+            } @else {
+              <span class="muted">Not settled</span>
+            }
+          </dd>
+          <dt>Created</dt>
+          <dd>{{ o.createdAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+          <dt>Last updated</dt>
+          <dd>{{ o.updatedAt | date: 'yyyy-MM-dd HH:mm' }}</dd>
+        </dl>
+      </section>
+    </div>
+  }
+</section>

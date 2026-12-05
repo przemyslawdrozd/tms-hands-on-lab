@@ -1,0 +1,76 @@
+<section class="page" aria-labelledby="tracking-title">
+  <header class="page__header">
+    <div>
+      <h1 id="tracking-title" class="page__title">Tracking</h1>
+      <p class="page__subtitle">Active shipments, tracking events and deliveries.</p>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="filters" role="search">
+      <div class="field">
+        <label class="field__label" for="shipment-status-filter">Status</label>
+        <select id="shipment-status-filter" class="select" (change)="onStatusChange($any($event.target).value)">
+          @for (s of statuses; track s) {
+            <option [value]="s" [selected]="s === selectedStatus()">{{ s === 'InTransit' ? 'Active (in transit)' : (s | humanize) }}</option>
+          }
+          <option [value]="allValue" [selected]="selectedStatus() === allValue">All shipments</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="shipment-search">Search</label>
+        <input id="shipment-search" class="input" type="search" placeholder="Order, customer, vehicle, city…"
+          [value]="search()" (input)="search.set($any($event.target).value)" />
+      </div>
+      <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="card card--flush">
+    @if (loading()) {
+      <app-loading label="Loading shipments…" />
+    } @else if (error()) {
+      <div class="card"><app-error-state [error]="error()" heading="Could not load shipments" [retryable]="true" (retry)="load()" /></div>
+    } @else if (filtered().length === 0) {
+      <p class="empty">No shipments match the current filter.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-describedby="tracking-title">
+          <thead>
+            <tr>
+              <th scope="col">Shipment</th>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Vehicle</th>
+              <th scope="col">Route</th>
+              <th scope="col">Started</th>
+              <th scope="col">Last event</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of filtered(); track s.id) {
+              <tr>
+                <td><a [routerLink]="['/tracking', s.id]">#{{ s.id }}</a></td>
+                <td><a class="mono" [routerLink]="['/transport-orders', s.transportOrderId]">{{ s.orderNumber }}</a></td>
+                <td>{{ s.customerName }}</td>
+                <td class="mono">{{ s.vehicleRegistration }}</td>
+                <td>{{ s.origin }} → {{ s.destination }}</td>
+                <td class="nowrap">{{ s.startedAt | date: 'yyyy-MM-dd HH:mm' }}</td>
+                <td>
+                  @if (s.lastEventType) {
+                    {{ s.lastEventType | humanize }}
+                    <span class="muted nowrap">· {{ s.lastEventAt | date: 'MM-dd HH:mm' }}</span>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td><app-status-badge [status]="s.status" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
