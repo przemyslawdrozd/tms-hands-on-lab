@@ -32,3 +32,6 @@ Thumbs.db
 
 # Temporary validation workspace
 .environment-check/
+
+# Generated architecture-visualization output
+.github/skills/architecture-visualization/output/

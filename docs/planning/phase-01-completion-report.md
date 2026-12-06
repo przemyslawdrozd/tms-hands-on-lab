@@ -8,7 +8,7 @@ Plan: [phase-01-implementation-plan.md](phase-01-implementation-plan.md) · Envi
 | Area | Functionality | State |
 |---|---|---|
 | Transport Orders | list + status filter, details, create, edit (Draft only), approve, assign vehicle, cancel, start shipment | Implemented & verified (API + UI) |
-| Fleet Management | list, details, create, edit, availability query, reservation history, reservation create/release/complete | Implemented & verified (API + automated tests); vehicle create/edit and availability **UI** implemented but not exercised in the browser run |
+| Fleet Management | list, details, create, edit, availability query, reservation history; reservations are created by assign-vehicle, released by cancel and completed by deliver (no dedicated reservation endpoints) | Implemented & verified (API + automated tests); vehicle create/edit and availability **UI** implemented but not exercised in the browser run |
 | Shipment Tracking | shipment list/details, event timeline, add event, deliver | Implemented & verified (API + UI) |
 | Freight Settlement | cost calculation, settlement with additional charges, list, details | Implemented & verified (API + UI) |
 | Dashboard | 7 KPIs + recent orders from `/api/dashboard/summary` | Implemented & verified (UI values == API) |

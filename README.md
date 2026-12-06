@@ -229,7 +229,7 @@ failures) are recorded in [docs/planning/phase-01-completion-report.md](docs/pla
 | 1 | Shared Core ✔ | This baseline ([plan](docs/planning/phase-01-implementation-plan.md)) |
 | 2 | Greenfield Lab | Branch `lab/greenfield`: architecture design, DDD, spec-driven and agentic feature development |
 | 3 | Legacy Lab | Branch `lab/legacy`: codebase discovery, reverse engineering, knowledge base, safe refactoring, bug fixing |
-| 4 | AI Engineering Environment | Copilot customisation (instructions, prompts, agents, tooling) for the labs |
+| 4 | AI Engineering Environment (partially delivered early) | Copilot customisation (instructions, prompts, agents, tooling) for the labs |
 | 5 | Workshop Validation | End-to-end dry run of the workshop |
 
 See [labs/workshop-overview.md](labs/workshop-overview.md) and

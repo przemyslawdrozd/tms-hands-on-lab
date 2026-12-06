@@ -80,7 +80,8 @@ The application has **no authentication or roles**; the actors below are concept
 - Integrations (telematics, ERP, EDI), messaging, event bus/outbox.
 - DDD tactical patterns, CQRS/MediatR, event sourcing, microservices, modular monolith.
 - Docker, cloud deployment; the app runs on `localhost` only.
-- Copilot customization (agents, skills, hooks, instructions) and the Greenfield/Legacy lab branches — later phases.
+- The Greenfield/Legacy lab branches — later phases. Copilot customization (agents, skills, instructions) was added
+  early; see the root [AGENTS.md](../../AGENTS.md).
 
 See also: [Ubiquitous language](ubiquitous-language.md) · [Business rules](business-rules.md) ·
 [Transport lifecycle](transport-lifecycle.md).
