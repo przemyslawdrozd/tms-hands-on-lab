@@ -66,6 +66,18 @@ cd frontend; npm run test:ci -- --filter="^Dashboard"
   calls only in `core/api/*.service.ts` with relative URLs (no hard-coded backend origin). Settlement preview must
   match backend calculation; the backend is authoritative. Details: `frontend/AGENTS.md`.
 
+## Required change workflow
+
+1. Understand the relevant business context using the focused documents in the Context map and any applicable
+   nested `AGENTS.md`.
+2. Trace the existing implementation, callers and dependencies across the affected layers.
+3. Identify affected business rules, lifecycle transitions, contracts, persistence safeguards, tests and regression risks.
+4. Record a concise impact plan before implementation; use the change-impact-analysis skill for cross-layer, rule,
+   API or persistence changes. Resolve open behavior decisions before changing them.
+5. Preserve existing behavior unless the requested change explicitly changes it.
+6. Validate with the smallest relevant automated tests, then required build checks.
+7. Update the affected documentation and keep DTOs and frontend models aligned.
+
 ## Safety
 
 - Never run `git init`, `git commit` or `git push`, including through aliases or scripts.
@@ -88,6 +100,13 @@ Nested `AGENTS.md` files are not auto-loaded from the repo root by every tool; o
 | `frontend/AGENTS.md` | Editing anything under `frontend/**` |
 | `src/Tms.Infrastructure/AGENTS.md` | Changing entities, EF configuration or migrations |
 | `tests/AGENTS.md` | Writing or changing backend tests |
+| `docs/README.md` | Changing TMS behavior or docs; select only relevant knowledge-base pages |
+| `docs/architecture/system-overview.md` | Changing project boundaries, dependency injection or layer structure |
+| `docs/architecture/data-model.md` | Changing entities, EF mappings, migrations, indexes, triggers or seed data |
+| `docs/architecture/api-overview.md` | Changing controllers, DTOs, endpoints or Problem Details |
+| `docs/domain/transport-lifecycle.md`, `docs/domain/business-rules.md` | Changing status transitions or business-service behavior |
+| `docs/domain/workflows.md` | Changing an end-to-end workflow across frontend, API and persistence |
+| `docs/analysis/test-coverage.md`, `docs/analysis/open-questions.md`, `docs/analysis/suspected-defects.md` | Planning tests or investigating a behavior gap |
 
 ## Definition of done
 

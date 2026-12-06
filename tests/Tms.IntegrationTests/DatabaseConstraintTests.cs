@@ -38,6 +38,20 @@ public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClass
             .ToListAsync();
         Assert.Contains("IX_TransportOrders_OrderNumber", uniqueIndexes);
         Assert.Contains("IX_Vehicles_RegistrationNumber", uniqueIndexes);
+        Assert.Contains("IX_Settlements_TransportOrderId", uniqueIndexes);
+    }
+
+    [Fact]
+    public async Task InsertingSecondSettlementForOrder_IsRejectedByUniqueIndex()
+    {
+        var (_, order, _) = await ArrangeVehicleWithTwoOrdersAsync();
+        await AddSettlementAsync(order.Id);
+
+        var ex = await Assert.ThrowsAsync<DbUpdateException>(() => AddSettlementAsync(order.Id));
+
+        Assert.Equal(BusinessRuleIds.SingleSettlement, PersistenceGuard.Translate(ex)?.RuleId);
+        await using var db = factory.CreateDbContext();
+        Assert.Equal(1, await db.Settlements.CountAsync(s => s.TransportOrderId == order.Id));
     }
 
     [Fact]
@@ -139,6 +153,22 @@ public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClass
         db.TransportOrders.AddRange(orders);
         await db.SaveChangesAsync();
         return (vehicle, orders[0], orders[1]);
+    }
+
+    private async Task AddSettlementAsync(int orderId)
+    {
+        await using var db = factory.CreateDbContext();
+        db.Settlements.Add(new Settlement
+        {
+            TransportOrderId = orderId,
+            DistanceKm = 200m,
+            RatePerKm = 4m,
+            BaseCost = 800m,
+            TotalCost = 800m,
+            Currency = Settlement.DefaultCurrency,
+            CreatedAt = DateTime.UtcNow,
+        });
+        await db.SaveChangesAsync();
     }
 
     private async Task<VehicleReservation> AddReservationAsync(

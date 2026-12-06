@@ -280,6 +280,23 @@ public sealed class TransportOrderLifecycleTests(SeededTmsApiFactory factory) : 
 
         var reloaded = await _api.GetAsync<TransportOrderDto>($"/api/transport-orders/{order.Id}");
         Assert.Equal(settlement.Id, reloaded.SettlementId);
+        Assert.Equal(TransportOrderStatus.Settled, reloaded.Status);
+    }
+
+    [Fact]
+    public async Task CreateSettlement_OrderAlreadySettled_Returns409AndKeepsExistingSettlement()
+    {
+        var (order, _, _) = await _api.CreateDeliveredOrderAsync(distanceKm: 100m);
+        var first = await _api.SettleAsync(order.Id, new CreateSettlementRequest { RatePerKm = 4m });
+
+        var response = await _api.SettleRawAsync(order.Id, new CreateSettlementRequest { RatePerKm = 9m });
+
+        await ProblemAssert.HasProblemAsync(response, HttpStatusCode.Conflict, BusinessRuleIds.SingleSettlement);
+        await using var db = factory.CreateDbContext();
+        var stored = Assert.Single(await db.Settlements.AsNoTracking().Where(s => s.TransportOrderId == order.Id).ToListAsync());
+        Assert.Equal(first.Id, stored.Id);
+        Assert.Equal(400m, stored.TotalCost);
+        Assert.Equal(TransportOrderStatus.Settled, (await db.TransportOrders.AsNoTracking().SingleAsync(o => o.Id == order.Id)).Status);
     }
 
     [Fact]

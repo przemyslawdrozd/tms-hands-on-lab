@@ -42,8 +42,10 @@ public class SettlementService(ITmsDbContext db, TimeProvider timeProvider, ILog
 
         await using var transaction = await db.BeginTransactionAsync(cancellationToken);
 
-        var order = await db.TransportOrders.AsNoTracking()
+        // Tracked so MarkSettled is persisted; Settlement is loaded for the SINGLE_SETTLEMENT check.
+        var order = await db.TransportOrders
             .Include(o => o.AssignedVehicle)
+            .Include(o => o.Settlement)
             .FirstOrDefaultAsync(o => o.Id == transportOrderId, cancellationToken)
             ?? throw new NotFoundException(nameof(TransportOrder), transportOrderId);
 

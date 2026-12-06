@@ -18,6 +18,7 @@ all tasks directly.
 - `solution-architect`: architecture, ADRs, diagrams.
 - `tms-domain-analyst`: read-only specifications aligned with the business rules.
 - `tms-test-engineer`: tests only.
+- `legacy-code-analyst`: read-only current-behavior and call-path analysis.
 - Built-in agents:
   - `code-review`: independent review.
   - `general-purpose`: implementation.
@@ -33,6 +34,8 @@ with `general-purpose` and report the gap.
 - Understand the objective and scope.
 - Retrieve relevant project context.
 - Identify affected modules.
+- Use `legacy-code-analyst` when current behavior, call paths, persistence constraints or test coverage need tracing.
+- Use `tms-domain-analyst` for the implementation-ready business specification.
 - Delegate independent analysis tasks.
 
 ## Phase 2: Planning

@@ -134,6 +134,26 @@ public class SettlementServiceTests : ServiceTestBase
         await AssertNotSettled();
     }
 
+    [Fact]
+    [Trait("Rule", "SINGLE_SETTLEMENT")]
+    public async Task Create_OrderAlreadySettled_ThrowsAndKeepsExistingSettlement()
+    {
+        var order = await DeliveredOrderAsync(distanceKm: 100m);
+        var first = await SettlementService().CreateAsync(order.Id, new CreateSettlementRequest { RatePerKm = 4m });
+        Clock.Advance(TimeSpan.FromHours(1));
+
+        var ex = await Assert.ThrowsAnyAsync<BusinessRuleViolationException>(() =>
+            SettlementService().CreateAsync(order.Id, new CreateSettlementRequest { RatePerKm = 9m }));
+
+        Assert.Equal(BusinessRuleIds.SingleSettlement, ex.RuleId);
+        await using var q = Query();
+        var saved = Assert.Single(await q.Settlements.ToListAsync());
+        Assert.Equal(first.Id, saved.Id);
+        Assert.Equal(400m, saved.TotalCost);
+        Assert.Equal(Now.AddHours(-1), saved.CreatedAt);
+        Assert.Equal(TransportOrderStatus.Settled, (await q.TransportOrders.SingleAsync()).Status);
+    }
+
     private static CreateAdditionalChargeRequest Charge(string description, decimal amount) =>
         new() { Description = description, Amount = amount };
 
