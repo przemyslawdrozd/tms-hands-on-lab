@@ -16,3 +16,16 @@ rules (safety, commands, architecture invariants, definition of done) live there
 
 - `tms-local-dev` - start, check or stop the local backend/frontend and handle database resets safely.
 - `architecture-visualization` - generate the two Mermaid architecture diagrams (components and data flow) from code.
+
+<!-- ## Language and Communication
+
+- Always respond in Polish, regardless of the language
+  used in the user's prompt.
+- Provide explanations, analysis, implementation plans,
+  progress updates, and final summaries in Polish.
+- Keep source code, variable names, class names,
+  function names, and technical identifiers in English.
+- Write code comments, commit messages, and technical
+  documentation in English.
+- Preserve standard English technical terminology
+  when it improves clarity. -->
