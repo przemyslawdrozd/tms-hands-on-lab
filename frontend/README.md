@@ -1,7 +1,7 @@
 # TMS AI Engineering Lab — Frontend (Phase 1 Shared Core)
 
 Angular 22 standalone app (no Angular Material; small SCSS UI kit in `src/app/shared/styles`).
-The API contract is defined in `../docs/planning/phase-01-implementation-plan.md` (sections 6 and 8).
+The API contract mirrors the backend DTOs in `../src/Tms.Core/DTOs` (TypeScript models in `src/app/core/models`).
 
 ## Commands (project-local tools only)
 

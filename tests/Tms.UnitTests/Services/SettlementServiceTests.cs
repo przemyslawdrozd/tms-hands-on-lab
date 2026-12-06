@@ -41,7 +41,6 @@ public class SettlementServiceTests : ServiceTestBase
         var saved = await q.Settlements.Include(s => s.AdditionalCharges).SingleAsync();
         Assert.Equal(27.21m, saved.TotalCost);
         Assert.Equal(2, saved.AdditionalCharges.Count);
-        Assert.Equal(TransportOrderStatus.Settled, (await q.TransportOrders.SingleAsync()).Status);
     }
 
     [Fact]
@@ -93,38 +92,6 @@ public class SettlementServiceTests : ServiceTestBase
         Assert.Equal(status, (await q.TransportOrders.SingleAsync()).Status);
     }
 
-    [Fact]
-    [Trait("Rule", "BR-007")]
-    public async Task Create_Twice_ThrowsBR007_AndChargesOnlyOnce()
-    {
-        var order = await DeliveredOrderAsync();
-        var request = new CreateSettlementRequest { RatePerKm = 4m, AdditionalCharges = [Charge("Tolls", 100m)] };
-        await SettlementService().CreateAsync(order.Id, request);
-
-        var ex = await Assert.ThrowsAsync<BusinessRuleViolationException>(() =>
-            SettlementService().CreateAsync(order.Id, request));
-
-        Assert.Equal(BusinessRuleIds.SingleSettlement, ex.RuleId);
-        await using var q = Query();
-        Assert.Equal(1, await q.Settlements.CountAsync());
-        Assert.Equal(1, await q.AdditionalCharges.CountAsync());
-    }
-
-    [Fact]
-    [Trait("Rule", "BR-007")]
-    public async Task UniqueIndex_SecondSettlementForOrder_IsTranslatedToBR007()
-    {
-        var order = TestData.Order(TransportOrderStatus.Settled);
-        await Db.SeedAsync(order);
-        await Db.SeedAsync(NewSettlement(order.Id));
-
-        await using var context = Db.CreateContext();
-        context.Settlements.Add(NewSettlement(order.Id));
-
-        var ex = await Assert.ThrowsAsync<BusinessRuleViolationException>(() => PersistenceGuard.SaveAsync(context, default));
-        Assert.Equal(BusinessRuleIds.SingleSettlement, ex.RuleId);
-    }
-
     [Theory]
     [Trait("Rule", "BR-009")]
     [InlineData("0")]
@@ -169,16 +136,6 @@ public class SettlementServiceTests : ServiceTestBase
 
     private static CreateAdditionalChargeRequest Charge(string description, decimal amount) =>
         new() { Description = description, Amount = amount };
-
-    private static Settlement NewSettlement(int orderId) => new()
-    {
-        TransportOrderId = orderId,
-        DistanceKm = 10m,
-        RatePerKm = 1m,
-        BaseCost = 10m,
-        TotalCost = 10m,
-        CreatedAt = TestData.Now,
-    };
 
     /// <summary>Drives a real order through assign → start → deliver.</summary>
     private async Task<TransportOrder> DeliveredOrderAsync(decimal distanceKm = 350m)

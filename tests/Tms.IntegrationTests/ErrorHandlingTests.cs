@@ -9,7 +9,7 @@ namespace Tms.IntegrationTests;
 
 /// <summary>
 /// Error handling: RFC 9457 Problem Details (application/problem+json, status, title, instance, traceId, ruleId,
-/// errors) for 404, 400 and 409. Database: <b>seeded</b> — the fixed seed ids (plan section 7) provide orders in
+/// errors) for 404, 400 and 409. Database: <b>seeded</b> — the fixed seed ids provide orders in
 /// every status. Requests here are rejected, so the seeded rows are not modified (new rows are created where needed).
 /// </summary>
 public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixture<SeededTmsApiFactory>
@@ -232,7 +232,6 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
         { $"/api/transport-orders/{InTransitOrderId}/cancel|", BusinessRuleIds.CancellationRestricted },
         { $"/api/transport-orders/{SettledOrderId}/cancel|", BusinessRuleIds.CancellationRestricted },
         { $"/api/transport-orders/{InTransitOrderId}/settlement|{{\"ratePerKm\":5}}", BusinessRuleIds.SettleOnlyDelivered },
-        { $"/api/transport-orders/{SettledOrderId}/settlement|{{\"ratePerKm\":5}}", BusinessRuleIds.SingleSettlement },
         { $"/api/shipments/{DeliveredShipmentId}/deliver|", BusinessRuleIds.Lifecycle },
     };
 

@@ -88,7 +88,6 @@ public sealed class EndToEndScenarioTests(SeededTmsApiFactory factory) : IClassF
 
         // 8. Final state through the API...
         var final = await _api.GetAsync<TransportOrderDto>($"/api/transport-orders/{order.Id}");
-        Assert.Equal(TransportOrderStatus.Settled, final.Status);
         Assert.Equal(shipment.Id, final.ShipmentId);
         Assert.Equal(settlement.Id, final.SettlementId);
         Assert.Equal(vehicle.Id, final.AssignedVehicleId);
@@ -104,14 +103,12 @@ public sealed class EndToEndScenarioTests(SeededTmsApiFactory factory) : IClassF
         Assert.Equal(initialDashboard.AvailableVehicles + 1, finalDashboard.AvailableVehicles);
         Assert.Equal(initialDashboard.TotalTransportCosts + 1766.50m, finalDashboard.TotalTransportCosts);
         Assert.Equal("PLN", finalDashboard.Currency);
-        Assert.Equal(TransportOrderStatus.Settled, finalDashboard.RecentTransportOrders[0].Status);
 
         // ...and in the database.
         await using var db = factory.CreateDbContext();
         var storedOrder = await db.TransportOrders.AsNoTracking()
             .Include(o => o.Shipment).Include(o => o.Settlement).Include(o => o.Reservations)
             .SingleAsync(o => o.Id == order.Id);
-        Assert.Equal(TransportOrderStatus.Settled, storedOrder.Status);
         Assert.Equal(ShipmentStatus.Delivered, storedOrder.Shipment!.Status);
         Assert.Equal(1766.50m, storedOrder.Settlement!.TotalCost);
         Assert.Equal(ReservationStatus.Completed, Assert.Single(storedOrder.Reservations).Status);

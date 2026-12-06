@@ -277,7 +277,6 @@ public sealed class TransportOrderLifecycleTests(SeededTmsApiFactory factory) : 
         Assert.Equal(561.96m, stored.TotalCost);
         Assert.Equal("PLN", stored.Currency);
         Assert.Equal([50.50m, 100.00m], stored.AdditionalCharges.Select(c => c.Amount).Order());
-        Assert.Equal(TransportOrderStatus.Settled, (await db.TransportOrders.SingleAsync(o => o.Id == order.Id)).Status);
 
         var reloaded = await _api.GetAsync<TransportOrderDto>($"/api/transport-orders/{order.Id}");
         Assert.Equal(settlement.Id, reloaded.SettlementId);
@@ -296,21 +295,6 @@ public sealed class TransportOrderLifecycleTests(SeededTmsApiFactory factory) : 
         Assert.Equal(0m, settlement.AdditionalChargesTotal);
         Assert.Equal(1400.00m, settlement.TotalCost);
         Assert.Empty(settlement.AdditionalCharges);
-    }
-
-    [Fact]
-    public async Task CreateSettlement_Twice_Returns409BR007_AndStoresOnlyOneSettlement()
-    {
-        var (order, _, _) = await _api.CreateDeliveredOrderAsync();
-        var first = await _api.SettleAsync(order.Id, new CreateSettlementRequest { RatePerKm = 4m });
-
-        var response = await _api.SettleRawAsync(order.Id, new CreateSettlementRequest { RatePerKm = 9m });
-
-        await ProblemAssert.HasProblemAsync(response, HttpStatusCode.Conflict, BusinessRuleIds.SingleSettlement);
-        await using var db = factory.CreateDbContext();
-        var stored = Assert.Single(await db.Settlements.AsNoTracking().Where(s => s.TransportOrderId == order.Id).ToListAsync());
-        Assert.Equal(first.Id, stored.Id);
-        Assert.Equal(1000.00m, stored.TotalCost);
     }
 
     [Fact]

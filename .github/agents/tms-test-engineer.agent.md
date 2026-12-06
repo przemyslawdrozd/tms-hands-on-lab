@@ -29,7 +29,6 @@ Edit only:
 - Never delete, skip or weaken a failing test to get a green run.
 - Do not add packages, test frameworks or tools (no Playwright, Moq, FluentAssertions and so on).
 - Never use `src/Tms.Api/App_Data/tms-lab.db`, and never run `scripts/reset-database.ps1`.
-- Never run `git init`, `git commit` or `git push`.
 
 ## Test infrastructure
 
@@ -39,8 +38,8 @@ Read `tests/AGENTS.md` (backend) and `frontend/AGENTS.md` (frontend tests) befor
 
 - Write each case once at the lowest sufficient level. Do not test constants, framework behaviour or implementation
   details.
-- When you add a test for a business rule, list the documentation update needed in the test lists of
-  `docs/domain/business-rules.md`; do not edit docs yourself.
+- When you add a test for a business rule, list the documentation that should be updated in your report; do not
+  edit docs yourself.
 
 ## Commands
 

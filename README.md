@@ -16,8 +16,7 @@ database.
 The goal is to give workshop participants a realistic but small codebase for practising AI-assisted engineering:
 exploring code, implementing features, refactoring, testing and documenting. The shared core is intentionally
 **simple and neutral**. It is a layered monolith without DDD, CQRS or messaging, so that later phases can introduce
-or discover these patterns (see [ADR-0003](docs/decisions/0003-simple-monolith-shared-core.md) and
-[ADR-0004](docs/decisions/0004-defer-ddd-and-cqrs.md)).
+or discover these patterns.
 
 ## Business domain
 
@@ -33,13 +32,6 @@ A road transport company plans, executes and settles transport orders:
 
 There are ten business rules, **BR-001 … BR-010**, plus generic `LIFECYCLE` transition checks. They are enforced
 in the backend and reported in Problem Details as `ruleId`.
-
-More detail:
-
-- [Business overview](docs/domain/business-overview.md)
-- [Business rules](docs/domain/business-rules.md)
-- [Transport lifecycle](docs/domain/transport-lifecycle.md)
-- [Ubiquitous language](docs/domain/ubiquitous-language.md)
 
 ## Technology stack
 
@@ -68,23 +60,12 @@ The projects depend on each other as `Tms.Api → Tms.Infrastructure → Tms.Cor
   concurrency token.
 - **Errors** are returned as RFC 9457 Problem Details with a `ruleId`.
 
-Details:
-
-- [System overview](docs/architecture/system-overview.md)
-- [Data model](docs/architecture/data-model.md)
-- [API overview](docs/architecture/api-overview.md)
-- [Architecture decisions](docs/decisions/README.md)
-
 ## Repository structure
 
 ```text
 .config/dotnet-tools.json   Local .NET tools (dotnet-ef)
 database/seed-data/         Synthetic seed data (JSON, embedded into Tms.Infrastructure)
-docs/architecture/          System overview, data model, API overview
-docs/decisions/             Architecture Decision Records (ADR-0001 … 0007)
 docs/development/           Environment setup, technology versions
-docs/domain/                Business overview, rules, lifecycle, ubiquitous language
-docs/planning/              Phase plans and reports
 docs/getting-started.md     Step-by-step guide for workshop participants
 frontend/                   Angular 22 SPA (src/app: core, features, layout, shared)
 labs/                       Workshop material (workshop-overview.md)
@@ -167,8 +148,6 @@ backend first.
   - 3 settlements
   - 4 freight rates
 
-  See [data model § Seeding](docs/architecture/data-model.md#5-seeding).
-
 ### Running tests
 
 ```powershell
@@ -176,9 +155,6 @@ dotnet test                              # backend unit + integration tests
 cd frontend; npm run test:ci; cd ..      # frontend unit tests (Vitest, single run)
 .\scripts\run-tests.ps1                  # both, with a summary (-BackendOnly / -FrontendOnly)
 ```
-
-**Test status:** the results of the Phase 1 test run (counts, coverage of the business rules and any known
-failures) are recorded in [docs/planning/phase-01-completion-report.md](docs/planning/phase-01-completion-report.md).
 
 ## Local endpoints
 
@@ -219,21 +195,19 @@ failures) are recorded in [docs/planning/phase-01-completion-report.md](docs/pla
 
 - PowerShell scripts for setup, start, database reset and tests.
 - Unit and integration tests (xUnit) and frontend unit tests (Vitest).
-- Architecture, domain and decision documentation.
 
 ## Planned phases
 
 | Phase | Name | Content |
 |---|---|---|
-| 0 | Environment ✔ | Toolchain verification and setup scripts ([report](docs/planning/phase-00-environment-report.md)) |
-| 1 | Shared Core ✔ | This baseline ([plan](docs/planning/phase-01-implementation-plan.md)) |
+| 0 | Environment ✔ | Toolchain verification and setup scripts |
+| 1 | Shared Core ✔ | This baseline |
 | 2 | Greenfield Lab | Branch `lab/greenfield`: architecture design, DDD, spec-driven and agentic feature development |
 | 3 | Legacy Lab | Branch `lab/legacy`: codebase discovery, reverse engineering, knowledge base, safe refactoring, bug fixing |
 | 4 | AI Engineering Environment (partially delivered early) | Copilot customisation (instructions, prompts, agents, tooling) for the labs |
 | 5 | Workshop Validation | End-to-end dry run of the workshop |
 
-See [labs/workshop-overview.md](labs/workshop-overview.md) and
-[ADR-0005](docs/decisions/0005-separate-greenfield-and-legacy-tracks.md).
+See [labs/workshop-overview.md](labs/workshop-overview.md).
 
 ## Known limitations
 
@@ -257,7 +231,6 @@ See [labs/workshop-overview.md](labs/workshop-overview.md) and
 
 - [Environment setup guide](docs/development/environment-setup.md)
 - [Technology versions](docs/development/technology-versions.md)
-- [Phase 0 environment report](docs/planning/phase-00-environment-report.md)
 
 ## Disclaimer
 

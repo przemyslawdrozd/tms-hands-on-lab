@@ -26,15 +26,13 @@ specifications; you never implement them.
 
 Read what the request touches, starting with:
 
-- `docs/domain/business-rules.md` (binding rule catalogue, rule check order, rule → test mapping)
-- `docs/domain/transport-lifecycle.md`, `docs/domain/ubiquitous-language.md`, `docs/domain/business-overview.md`
-- `docs/architecture/api-overview.md`, `docs/architecture/data-model.md`, `docs/architecture/system-overview.md`
-- `docs/decisions/*.md` (ADRs) and `docs/planning/phase-01-implementation-plan.md` §11 (contract refinements)
 - `src/Tms.Core/BusinessRuleIds.cs`, `src/Tms.Core/Models/*`, `src/Tms.Core/Services/*`, `src/Tms.Core/Exceptions/*`
 - `src/Tms.Api/Controllers/*` and `frontend/src/app/core/models/*` for the HTTP and TypeScript contract
+- `src/Tms.Infrastructure/Persistence/*` for the persisted schema and constraints
+- `tests/Tms.UnitTests` and `tests/Tms.IntegrationTests` for the currently verified behavior
 
-The code is the source of truth. When docs and code disagree, report the discrepancy with both locations instead of
-choosing silently.
+The code is the source of truth. When comments, tests and code disagree, report the discrepancy with both locations
+instead of choosing silently.
 
 ## Domain invariants to check
 
@@ -76,7 +74,8 @@ Return one Markdown specification with these sections:
 ## Done when
 
 - Every acceptance criterion is testable and every negative case has a status and `ruleId`.
-- Every affected rule is cited with evidence; any contradiction with `business-rules.md` is flagged explicitly.
+- Every affected rule is cited with evidence; any contradiction between code, tests and comments is flagged
+  explicitly.
 - The test plan covers every acceptance criterion at the lowest sufficient level.
 
 ## Hand-off

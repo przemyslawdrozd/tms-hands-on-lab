@@ -42,9 +42,8 @@ public class SettlementService(ITmsDbContext db, TimeProvider timeProvider, ILog
 
         await using var transaction = await db.BeginTransactionAsync(cancellationToken);
 
-        var order = await db.TransportOrders
+        var order = await db.TransportOrders.AsNoTracking()
             .Include(o => o.AssignedVehicle)
-            .Include(o => o.Settlement)
             .FirstOrDefaultAsync(o => o.Id == transportOrderId, cancellationToken)
             ?? throw new NotFoundException(nameof(TransportOrder), transportOrderId);
 
@@ -67,7 +66,6 @@ public class SettlementService(ITmsDbContext db, TimeProvider timeProvider, ILog
         var settlement = new Settlement
         {
             TransportOrderId = order.Id,
-            TransportOrder = order,
             DistanceKm = order.DistanceKm,
             RatePerKm = ratePerKm,
             BaseCost = baseCost,
@@ -81,6 +79,7 @@ public class SettlementService(ITmsDbContext db, TimeProvider timeProvider, ILog
         order.MarkSettled(now);
 
         await PersistenceGuard.SaveAndCommitAsync(db, transaction, cancellationToken);
+        settlement.TransportOrder = order;
 
         logger.LogInformation(
             "Settlement {SettlementId} created for transport order {OrderNumber}: base {BaseCost} + charges {ChargesTotal} = {TotalCost} {Currency}",

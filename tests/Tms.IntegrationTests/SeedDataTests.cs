@@ -10,7 +10,7 @@ using Tms.IntegrationTests.Infrastructure;
 namespace Tms.IntegrationTests;
 
 /// <summary>
-/// Seed data content (plan section 7), cross-entity consistency and idempotency.
+/// Seed data content, cross-entity consistency and idempotency.
 /// Database: <b>seeded</b> and owned exclusively by this class; no test here modifies business data, so all tests
 /// can assert the exact seeded state.
 /// </summary>

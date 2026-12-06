@@ -44,7 +44,7 @@ cd frontend; npm run test:ci -- --filter="^Dashboard"
 - Layers: `Tms.Api -> Tms.Infrastructure -> Tms.Core` (and `Tms.Api -> Tms.Core`). `Tms.Core` must not depend on
   `Tms.Infrastructure`; services use `ITmsDbContext`, its DbSets and EF query types.
 - Flow: Angular service -> controller -> business service -> `ITmsDbContext`/EF Core -> SQLite.
-- No repositories or unit-of-work wrapper, no CQRS/MediatR/DDD patterns (ADR-0003, ADR-0004, ADR-0006).
+- No repositories or unit-of-work wrapper, no CQRS/MediatR/DDD patterns.
 - No FluentValidation or DataAnnotations: validate in services with `ValidationErrors`.
 - Transport order status changes use entity lifecycle methods (`Approve`, `AssignVehicle`, `StartShipment`,
   `MarkDelivered`, `MarkSettled`, `Cancel`), never free status setters. Forbidden transitions throw
@@ -69,6 +69,9 @@ cd frontend; npm run test:ci -- --filter="^Dashboard"
 ## Safety
 
 - Never run `git init`, `git commit` or `git push`, including through aliases or scripts.
+- Work only on the current state of the code (the latest commit plus uncommitted changes). Do not inspect git
+  history: no `git log`, `git show`, `git blame`, `git reflog`, diffs against earlier commits, or checking out older
+  revisions. `git status` and `git diff` / `git diff HEAD` for uncommitted changes are allowed.
 - Never reset or delete `src/Tms.Api/App_Data/tms-lab.db` (`.\scripts\reset-database.ps1`) without explicit user
   confirmation. Tests must never use it; they use in-memory or unique temporary SQLite databases.
 - Files use CRLF line endings (`.editorconfig`). Do not reformat code you are not changing.
@@ -82,14 +85,10 @@ Nested `AGENTS.md` files are not auto-loaded from the repo root by every tool; o
 | `frontend/AGENTS.md` | Editing anything under `frontend/**` |
 | `src/Tms.Infrastructure/AGENTS.md` | Changing entities, EF configuration or migrations |
 | `tests/AGENTS.md` | Writing or changing backend tests |
-| `docs/domain/business-rules.md`, `docs/domain/transport-lifecycle.md` | Changing lifecycle or BR-001..BR-010 behavior |
-| `docs/domain/ubiquitous-language.md`, `docs/domain/business-overview.md` | Domain terminology and context |
-| `docs/architecture/system-overview.md`, `data-model.md`, `api-overview.md` | Structure, schema or API changes |
-| `docs/decisions/README.md` | Architecture decisions; the next ADR is 0008, keep the short format |
 
 ## Definition of done
 
 - `dotnet build` passes (and `npm run build` when the frontend changed).
 - Relevant tests pass (`.\scripts\run-tests.ps1` or a targeted filter).
 - Tests are added for new or changed business rules and behavior.
-- Related docs (`docs/**`, ADRs, README) are updated.
+- Related docs (`docs/**`, README) are updated.

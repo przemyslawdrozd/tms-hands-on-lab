@@ -25,7 +25,7 @@ frontend, infrastructure). If the user needs one, say it is out of scope of this
 ## Workflow
 
 - [ ] 1. **Scope** – Determine whether the view is **AS-IS** (current) or **TO-BE** (proposed). Default: AS-IS.
-- [ ] 2. **Gather** – Read `docs/architecture/system-overview.md` and relevant ADRs; they are inputs, not proof.
+- [ ] 2. **Gather** – Read existing architecture documentation and ADRs, if any; they are inputs, not proof.
 - [ ] 3. **Verify in code** – Confirm every component, dependency and data step you intend to draw and record
       its evidence (`path:line`). Code wins over docs; record any drift. Primary sources: DI registration and
       middleware (`Program.cs`), controllers, services, `ITmsDbContext`/`TmsDbContext`, EF configurations,

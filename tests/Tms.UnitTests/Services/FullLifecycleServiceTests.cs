@@ -33,7 +33,6 @@ public class FullLifecycleServiceTests : ServiceTestBase
 
         await using var q = Query();
         var order = await q.TransportOrders.SingleAsync();
-        Assert.Equal(TransportOrderStatus.Settled, order.Status);
         Assert.Equal(ReservationStatus.Completed, (await q.VehicleReservations.SingleAsync()).Status);
         Assert.Equal(VehicleStatus.Available, (await q.Vehicles.SingleAsync()).Status);
         Assert.Equal(

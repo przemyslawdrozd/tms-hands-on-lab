@@ -6,7 +6,7 @@ using Tms.UnitTests.TestSupport;
 
 namespace Tms.UnitTests.Domain;
 
-/// <summary>Full lifecycle transition table of <see cref="TransportOrder"/> (plan section 5).</summary>
+/// <summary>Full lifecycle transition table of <see cref="TransportOrder"/>.</summary>
 public class TransportOrderLifecycleTests
 {
     public enum Operation

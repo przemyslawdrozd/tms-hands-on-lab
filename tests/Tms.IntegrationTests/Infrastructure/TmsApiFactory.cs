@@ -111,7 +111,7 @@ public abstract class TmsApiFactory : WebApplicationFactory<Program>
     }
 }
 
-/// <summary>Migrated database with the deterministic seed data (plan section 7).</summary>
+/// <summary>Migrated database with the deterministic seed data.</summary>
 public sealed class SeededTmsApiFactory : TmsApiFactory
 {
     public SeededTmsApiFactory()

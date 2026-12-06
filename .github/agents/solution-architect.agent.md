@@ -38,11 +38,10 @@ the architecture of the system.
 # Project Standards
 
 `.github/instructions/architecture.instructions.md` holds TO-BE target standards for architecture proposals and
-future phases. The current implementation follows the accepted ADRs (for example ADR-0003, ADR-0004 and ADR-0006
-in `docs/decisions`: layered monolith, no DDD/CQRS, no repositories). Do not present the target standards as
-implemented. Where they conflict with accepted ADRs, do not silently ignore either side: state the conflict and
-propose a superseding ADR (the next number is ADR-0008). Do not apply the target standards to existing code
-without an accepted superseding ADR.
+future phases. The current implementation is a layered monolith without DDD/CQRS and without repositories (see the
+architecture invariants in `AGENTS.md`). Do not present the target standards as implemented. Where they conflict
+with the current architecture, do not silently ignore either side: state the conflict and propose an ADR. Do not
+apply the target standards to existing code without an accepted ADR.
 
 # Skills
 

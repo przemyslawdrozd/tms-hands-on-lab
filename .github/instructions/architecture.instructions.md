@@ -5,9 +5,8 @@ applyTo: "docs/decisions/**"
 # Project Standards
 
 > These are target-state (TO-BE) standards for architecture proposals and future phases (e.g. lab/greenfield).
-> The current implementation deliberately follows ADR-0003, ADR-0004 and ADR-0006 (layered monolith, no
-> DDD/CQRS, no repositories). Do not describe these patterns as implemented, and do not apply them to existing
-> code without an accepted superseding ADR.
+> The current implementation is deliberately a layered monolith without DDD/CQRS and without repositories. Do not
+> describe these patterns as implemented, and do not apply them to existing code without an accepted ADR.
 
 ## Architecture
 

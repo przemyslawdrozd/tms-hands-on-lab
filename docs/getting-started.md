@@ -171,8 +171,4 @@ You can also run the tests directly:
 ## 9. Next reading
 
 - [README](../README.md): project overview
-- [Architecture overview](architecture/system-overview.md), [data model](architecture/data-model.md),
-  [API overview](architecture/api-overview.md)
-- [Business overview](domain/business-overview.md), [business rules](domain/business-rules.md),
-  [transport lifecycle](domain/transport-lifecycle.md)
 - [Workshop overview](../labs/workshop-overview.md)

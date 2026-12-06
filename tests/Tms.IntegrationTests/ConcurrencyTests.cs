@@ -8,7 +8,7 @@ using Tms.IntegrationTests.Infrastructure;
 namespace Tms.IntegrationTests;
 
 /// <summary>
-/// Concurrent requests against the same SQLite file (BR-003 / BR-007 under contention).
+/// Concurrent requests against the same SQLite file (BR-003 under contention).
 /// Database: <b>empty</b> (migrated, no seed) — each test creates its own vehicle and orders.
 /// </summary>
 public sealed class ConcurrencyTests(EmptyTmsApiFactory factory) : IClassFixture<EmptyTmsApiFactory>
@@ -75,24 +75,5 @@ public sealed class ConcurrencyTests(EmptyTmsApiFactory factory) : IClassFixture
 
         await using var db = factory.CreateDbContext();
         Assert.Equal(2, await db.VehicleReservations.CountAsync(r => r.VehicleId == vehicle.Id && r.Status == ReservationStatus.Active));
-    }
-
-    [Fact]
-    public async Task ParallelSettlement_OfSameOrder_CreatesExactlyOneSettlement()
-    {
-        var (order, _, _) = await _api.CreateDeliveredOrderAsync();
-        var request = new CreateSettlementRequest { RatePerKm = 4.5m };
-
-        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ =>
-            new TmsApiClient(factory.CreateClient()).SettleRawAsync(order.Id, request)));
-
-        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Created);
-        foreach (var rejected in responses.Where(r => r.StatusCode != HttpStatusCode.Created))
-        {
-            await ProblemAssert.HasProblemAsync(rejected, HttpStatusCode.Conflict, BusinessRuleIds.SingleSettlement);
-        }
-
-        await using var db = factory.CreateDbContext();
-        Assert.Equal(1, await db.Settlements.CountAsync(s => s.TransportOrderId == order.Id));
     }
 }

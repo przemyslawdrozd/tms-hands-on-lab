@@ -31,8 +31,12 @@ The track branches **do not exist yet**; they will be derived from this baseline
 - **`lab/legacy`** — starts from the shared core and is shaped to resemble an inherited codebase that participants
   must explore, document and change safely.
 
-Both tracks share the same domain, [ubiquitous language](../docs/domain/ubiquitous-language.md) and
-[business rules](../docs/domain/business-rules.md). See [ADR-0005](../docs/decisions/0005-separate-greenfield-and-legacy-tracks.md).
+Both tracks share the same domain and business rules.
+
+## Legacy lab tasks
+
+- [TMS-LEGACY-001 — Codebase Discovery](legacy/TMS-LEGACY-001-codebase-discovery.md)
+- [TMS-LEGACY-003 — Duplicate Transport Settlement](legacy/TMS-LEGACY-003-duplicate-transport-settlement.md)
 
 ## Suggested participant prerequisites
 
@@ -46,5 +50,4 @@ Both tracks share the same domain, [ubiquitous language](../docs/domain/ubiquito
 
 Follow the [README](../README.md) quick start and [environment setup](../docs/development/environment-setup.md):
 check prerequisites, run the setup script, then start the backend (`http://localhost:5080`) and frontend
-(`http://localhost:4200`). Domain background: [business overview](../docs/domain/business-overview.md) and
-[transport lifecycle](../docs/domain/transport-lifecycle.md).
+(`http://localhost:4200`).

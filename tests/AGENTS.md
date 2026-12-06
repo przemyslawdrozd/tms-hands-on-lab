@@ -40,7 +40,6 @@ xUnit only (implicit `Xunit` usings). Do not add mocking, assertion or other tes
 ## Coverage and commands
 
 - Every new or changed business rule needs a unit test and an integration test for the HTTP contract.
-- `docs/domain/business-rules.md` lists test names per rule; update it when you add, rename or remove a test.
 
 ```powershell
 dotnet test Tms.slnx

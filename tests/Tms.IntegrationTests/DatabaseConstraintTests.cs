@@ -36,7 +36,6 @@ public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClass
         var uniqueIndexes = await db.Database
             .SqlQueryRaw<string>("SELECT name AS Value FROM sqlite_master WHERE type = 'index' AND sql LIKE 'CREATE UNIQUE INDEX%'")
             .ToListAsync();
-        Assert.Contains("IX_Settlements_TransportOrderId", uniqueIndexes);
         Assert.Contains("IX_TransportOrders_OrderNumber", uniqueIndexes);
         Assert.Contains("IX_Vehicles_RegistrationNumber", uniqueIndexes);
     }
@@ -85,22 +84,6 @@ public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClass
 
         var ex = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
         Assert.Contains(ReservationOverlapTriggerSql.ErrorMessage, ex.InnerException!.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task InsertingSecondSettlementForOrder_IsRejectedByUniqueIndex()
-    {
-        var (_, order, _) = await ArrangeVehicleWithTwoOrdersAsync();
-        await AddSettlementAsync(order.Id);
-
-        var ex = await Assert.ThrowsAsync<DbUpdateException>(() => AddSettlementAsync(order.Id));
-
-        var sqlite = Assert.IsType<SqliteException>(ex.InnerException);
-        Assert.Contains("UNIQUE constraint failed: Settlements.TransportOrderId", sqlite.Message, StringComparison.Ordinal);
-        Assert.Equal(BusinessRuleIds.SingleSettlement, PersistenceGuard.Translate(ex)?.RuleId);
-
-        await using var db = factory.CreateDbContext();
-        Assert.Equal(1, await db.Settlements.CountAsync(s => s.TransportOrderId == order.Id));
     }
 
     [Fact]
@@ -175,22 +158,5 @@ public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClass
         db.VehicleReservations.Add(reservation);
         await db.SaveChangesAsync();
         return reservation;
-    }
-
-    private async Task AddSettlementAsync(int orderId)
-    {
-        await using var db = factory.CreateDbContext();
-        db.Settlements.Add(new Settlement
-        {
-            TransportOrderId = orderId,
-            DistanceKm = 200m,
-            RatePerKm = 3.2m,
-            BaseCost = 640m,
-            AdditionalChargesTotal = 0m,
-            TotalCost = 640m,
-            Currency = Settlement.DefaultCurrency,
-            CreatedAt = DateTime.UtcNow,
-        });
-        await db.SaveChangesAsync();
     }
 }
