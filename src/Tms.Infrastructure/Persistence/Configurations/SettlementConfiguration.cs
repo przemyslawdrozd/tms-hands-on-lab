@@ -11,7 +11,6 @@ public class SettlementConfiguration : IEntityTypeConfiguration<Settlement>
         builder.ToTable("Settlements");
         builder.HasKey(s => s.Id);
 
-        // BR-007: one settlement per transport order (DB-level guarantee).
         builder.HasIndex(s => s.TransportOrderId).IsUnique();
 
         builder.Property(s => s.DistanceKm).HasPrecision(18, 2);

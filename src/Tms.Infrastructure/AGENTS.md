@@ -11,16 +11,15 @@ Also follow the root AGENTS.md.
 - Enums use `HasConversion<string>().HasMaxLength(...)`. `DateTime`/`DateTime?` get UTC converters via
   `ConfigureConventions` (`UtcDateTimeConverter.cs`); do not add per-property date conversions.
 
-## BR-003 triggers and concurrency
+## Reservation overlap triggers and concurrency
 - The two overlap triggers are defined in `Persistence/ReservationOverlapTriggerSql.cs` and created/dropped in
-  `Migrations/20261204135125_InitialCreate.cs` (Up lines 289-290, Down lines 296-297).
+  `Migrations/20261204135125_InitialCreate.cs` (Up lines 288-289, Down lines 295-296).
 - Any migration that rebuilds, renames or alters `VehicleReservations` (EF's SQLite table rebuild drops triggers) must
   drop and re-create both triggers with `migrationBuilder.Sql(ReservationOverlapTriggerSql.*)`. Triggers compare
   `Status`, `StartsAt`, `EndsAt` as TEXT, so keep those column formats unchanged.
 - `Vehicle.Version` is the concurrency token (`VehicleConfiguration`); keep it as `IsConcurrencyToken()`.
-- `Tms.Core/Services/PersistenceGuard.cs` translates DB errors by message text: any message containing `BR-003`
-  (`ReservationOverlapTriggerSql.ErrorMessage`) and `UNIQUE constraint failed: Settlements.TransportOrderId` (BR-007).
-  Renaming the trigger message, the `Settlements.TransportOrderId` unique index/column, or the table breaks this
+- `Tms.Core/Services/PersistenceGuard.cs` translates DB errors by message text (for example
+  `ReservationOverlapTriggerSql.ErrorMessage`). Renaming a trigger message, constrained column or table breaks this
   translation; update `PersistenceGuard` and its tests together with any such change.
 
 ## Migrations

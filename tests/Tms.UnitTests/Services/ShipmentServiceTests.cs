@@ -10,7 +10,7 @@ namespace Tms.UnitTests.Services;
 public class ShipmentServiceTests : ServiceTestBase
 {
     [Fact]
-    [Trait("Rule", "BR-004")]
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
     public async Task StartShipment_AssignedOrder_CreatesShipmentAndStartedEvent()
     {
         var (orderId, vehicleId) = await AssignedOrderAsync();
@@ -35,12 +35,12 @@ public class ShipmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-004")]
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Approved)]
     [InlineData(TransportOrderStatus.Delivered)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public async Task StartShipment_OrderNotAssigned_ThrowsBR004(TransportOrderStatus status)
+    public async Task StartShipment_OrderNotAssigned_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
         await Db.SeedAsync(order);
@@ -54,8 +54,8 @@ public class ShipmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-004")]
-    public async Task StartShipment_AssignedOrderWithoutVehicle_ThrowsBR004()
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
+    public async Task StartShipment_AssignedOrderWithoutVehicle_Throws()
     {
         var order = TestData.Order(TransportOrderStatus.Assigned);
         await Db.SeedAsync(order);
@@ -67,8 +67,8 @@ public class ShipmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-004")]
-    public async Task StartShipment_Twice_ThrowsBR004()
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
+    public async Task StartShipment_Twice_Throws()
     {
         var (orderId, _) = await AssignedOrderAsync();
         await ShipmentService().StartShipmentAsync(orderId);
@@ -82,10 +82,10 @@ public class ShipmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-010")]
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
     [InlineData(VehicleStatus.Maintenance)]
     [InlineData(VehicleStatus.OutOfService)]
-    public async Task StartShipment_VehicleNotInService_ThrowsBR010(VehicleStatus status)
+    public async Task StartShipment_VehicleNotInService_Throws(VehicleStatus status)
     {
         // The vehicle broke down after assignment (status forced directly; the API forbids this transition).
         var (orderId, vehicleId) = await AssignedOrderAsync();

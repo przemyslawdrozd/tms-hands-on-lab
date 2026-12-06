@@ -23,11 +23,11 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-008")]
+    [Trait("Rule", "DELIVERY_AFTER_PICKUP")]
     [InlineData(0)]   // equal
     [InlineData(-1)]  // earlier
     [InlineData(-48)] // much earlier
-    public async Task Create_DeliveryNotAfterPickup_ThrowsBR008(int deliveryOffsetHours)
+    public async Task Create_DeliveryNotAfterPickup_Throws(int deliveryOffsetHours)
     {
         var request = TestData.OrderRequest() with
         {
@@ -43,8 +43,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-008")]
-    public async Task Create_DeliveryOneTickAfterPickup_IsAccepted_BR008()
+    [Trait("Rule", "DELIVERY_AFTER_PICKUP")]
+    public async Task Create_DeliveryOneTickAfterPickup_IsAccepted()
     {
         var request = TestData.OrderRequest() with { PlannedDeliveryDate = TestData.Pickup.AddTicks(1) };
 
@@ -54,8 +54,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-008")]
-    public async Task Update_DeliveryBeforePickup_ThrowsBR008()
+    [Trait("Rule", "DELIVERY_AFTER_PICKUP")]
+    public async Task Update_DeliveryBeforePickup_Throws()
     {
         var created = await OrderService().CreateAsync(TestData.OrderRequest());
         var request = TestData.OrderRequest() with { PlannedDeliveryDate = TestData.Pickup.AddMinutes(-1) };
@@ -66,12 +66,12 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-009")]
+    [Trait("Rule", "POSITIVE_VALUES")]
     [InlineData("0", "350", "cargoWeightKg")]
     [InlineData("-1", "350", "cargoWeightKg")]
     [InlineData("1000", "0", "distanceKm")]
     [InlineData("1000", "-0.01", "distanceKm")]
-    public async Task Create_NonPositiveWeightOrDistance_ThrowsBR009(string weight, string distance, string field)
+    public async Task Create_NonPositiveWeightOrDistance_Throws(string weight, string distance, string field)
     {
         var request = TestData.OrderRequest() with
         {
@@ -86,8 +86,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-009")]
-    public async Task Update_NonPositiveWeight_ThrowsBR009()
+    [Trait("Rule", "POSITIVE_VALUES")]
+    public async Task Update_NonPositiveWeight_Throws()
     {
         var created = await OrderService().CreateAsync(TestData.OrderRequest());
 
@@ -121,10 +121,10 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-005")]
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Approved)]
-    public async Task Cancel_OrderWithoutReservation_BecomesCancelled_BR005(TransportOrderStatus status)
+    public async Task Cancel_OrderWithoutReservation_BecomesCancelled(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
         await Db.SeedAsync(order);
@@ -137,8 +137,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-005")]
-    public async Task Cancel_AssignedOrder_ReleasesReservationAndVehicleBecomesAvailable_BR005()
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
+    public async Task Cancel_AssignedOrder_ReleasesReservationAndVehicleBecomesAvailable()
     {
         var vehicle = TestData.Vehicle();
         var order = TestData.Order();
@@ -159,8 +159,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-005")]
-    public async Task Cancel_AssignedOrder_VehicleWithOtherReservation_StaysReserved_BR005()
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
+    public async Task Cancel_AssignedOrder_VehicleWithOtherReservation_StaysReserved()
     {
         var vehicle = TestData.Vehicle();
         var cancelled = TestData.Order();
@@ -178,12 +178,12 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-005")]
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Delivered)]
     [InlineData(TransportOrderStatus.Settled)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public async Task Cancel_InTransitDeliveredSettledOrCancelled_ThrowsBR005(TransportOrderStatus status)
+    public async Task Cancel_InTransitDeliveredSettledOrCancelled_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
         await Db.SeedAsync(order);
@@ -199,8 +199,8 @@ public class TransportOrderServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-005")]
-    public async Task Cancel_InTransitOrder_KeepsReservationAndShipment_BR005()
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
+    public async Task Cancel_InTransitOrder_KeepsReservationAndShipment()
     {
         var vehicle = TestData.Vehicle();
         var order = TestData.Order();

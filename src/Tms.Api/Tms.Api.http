@@ -94,7 +94,7 @@ Content-Type: application/json
   "description": "Delivered to customer warehouse"
 }
 
-### Lifecycle 10: create settlement (order becomes Settled)
+### Lifecycle 10: create settlement
 POST {{Tms.Api_HostAddress}}/api/transport-orders/21/settlement
 Content-Type: application/json
 
@@ -104,31 +104,25 @@ Content-Type: application/json
   ]
 }
 
-### Lifecycle 11: repeat settlement -> 409 BR-007
-POST {{Tms.Api_HostAddress}}/api/transport-orders/21/settlement
-Content-Type: application/json
-
-{}
-
-### BR-001: assign vehicle to a Draft order -> 409
+### Rule: assign vehicle to a Draft order -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/18/assign-vehicle
 Content-Type: application/json
 
 { "vehicleId": 3 }
 
-### BR-002: cargo (18000 kg) exceeds van capacity (1200 kg) -> 409
+### Rule: cargo (18000 kg) exceeds van capacity (1200 kg) -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/17/assign-vehicle
 Content-Type: application/json
 
 { "vehicleId": 1 }
 
-### BR-010: vehicle in Maintenance cannot be assigned -> 409
+### Rule: vehicle in Maintenance cannot be assigned -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/15/assign-vehicle
 Content-Type: application/json
 
 { "vehicleId": 11 }
 
-### BR-003: create an overlapping order (same period as order 21), approve it, then assign vehicle 1 while order 21 is Assigned -> 409
+### Rule: create an overlapping order (same period as order 21), approve it, then assign vehicle 1 while order 21 is Assigned -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders
 Content-Type: application/json
 
@@ -152,10 +146,10 @@ Content-Type: application/json
 
 { "vehicleId": 1 }
 
-### BR-004: start shipment for an order that is not Assigned -> 409
+### Rule: start shipment for an order that is not Assigned -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/15/start-shipment
 
-### BR-005: cancel an InTransit order -> 409
+### Rule: cancel an InTransit order -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/8/cancel
 Content-Type: application/json
 
@@ -167,13 +161,13 @@ Content-Type: application/json
 
 { "reason": "Customer postponed the delivery" }
 
-### BR-006: settle an order that is not Delivered -> 409
+### Rule: settle an order that is not Delivered -> 409
 POST {{Tms.Api_HostAddress}}/api/transport-orders/15/settlement
 Content-Type: application/json
 
 {}
 
-### BR-008 / BR-009: validation errors -> 400
+### Rule: validation errors -> 400
 POST {{Tms.Api_HostAddress}}/api/transport-orders
 Content-Type: application/json
 

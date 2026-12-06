@@ -11,7 +11,7 @@ public class VehicleReservationConfiguration : IEntityTypeConfiguration<VehicleR
 
     public void Configure(EntityTypeBuilder<VehicleReservation> builder)
     {
-        // BR-003: DB-level guarantee against overlapping Active reservations (triggers created in InitialCreate).
+        // DB-level guarantee against overlapping Active reservations (triggers created in InitialCreate).
         builder.ToTable("VehicleReservations", t =>
         {
             t.HasTrigger(InsertOverlapTrigger);

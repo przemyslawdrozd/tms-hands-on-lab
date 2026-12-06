@@ -9,7 +9,7 @@ xUnit only (implicit `Xunit` usings). Do not add mocking, assertion or other tes
   `ShipmentService()`, `SettlementService()`, `VehicleService()`, `Query()` and `AssignAsync(orderId, vehicleId)`.
 - Every factory call and `Query()` creates a fresh `DbContext`; assert persisted state through `Query()`. Use
   `Clock.Advance(...)` for time, never `DateTime.Now`/`UtcNow`.
-- The database is real in-memory SQLite with all migrations and the BR-003 overlap triggers, not the EF in-memory
+- The database is real in-memory SQLite with all migrations and the reservation overlap triggers, not the EF in-memory
   provider.
 - Build data with `TestData` (`Vehicle`, `Order`, `OrderRequest`, `VehicleRequest`, `UpdateRequest`, `Now`, `Pickup`,
   `Delivery`), overriding only what matters. Persist with `Db.SeedAsync(...)`.
@@ -29,13 +29,12 @@ xUnit only (implicit `Xunit` usings). Do not add mocking, assertion or other tes
 
 ## Naming and traits
 
-- Name tests `Method_Condition_Result` and append `_BR00x` when the rule is not already in the result, for example
-  `AssignVehicle_OrderNotApproved_ThrowsBR001`, `AssignVehicle_CargoEqualToCapacity_Succeeds_BR002` and
-  `CreateOrder_DeliveryNotAfterPickup_Returns400BR008`. Tag unit rule tests with `[Trait("Rule", "BR-00x")]`.
+- Name tests `Method_Condition_Result`, for example `AssignVehicle_OrderNotApproved_Throws`,
+  `AssignVehicle_CargoEqualToCapacity_Succeeds` and `CreateOrder_DeliveryNotAfterPickup_Returns400`. Tag unit rule
+  tests with `[Trait("Rule", "<ruleId>")]` using the value from `BusinessRuleIds`, for example `VEHICLE_CAPACITY`.
 - Assert the exception type and `RuleId` for 409 rules, `ruleId` plus field keys for 400, and HTTP status plus
   `ruleId` at integration level.
-- Cover boundaries: equal capacity (BR-002), touching intervals (BR-003), one tick after pickup (BR-008), `0` and
-  negative values (BR-009).
+- Cover boundaries: equal capacity, touching reservation intervals, one tick after pickup, `0` and negative values.
 
 ## Coverage and commands
 

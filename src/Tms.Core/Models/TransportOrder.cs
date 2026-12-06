@@ -85,7 +85,7 @@ public class TransportOrder
         UpdatedAt = now;
     }
 
-    /// <summary>BR-001: a vehicle can be assigned only to an Approved order.</summary>
+    /// <summary>A vehicle can be assigned only to an Approved order.</summary>
     public void EnsureCanAssignVehicle()
     {
         if (Status != TransportOrderStatus.Approved)
@@ -106,7 +106,7 @@ public class TransportOrder
         UpdatedAt = now;
     }
 
-    /// <summary>BR-004: a shipment can start only when the order is Assigned and has an assigned vehicle.</summary>
+    /// <summary>A shipment can start only when the order is Assigned and has an assigned vehicle.</summary>
     public void EnsureCanStartShipment()
     {
         if (Status != TransportOrderStatus.Assigned || AssignedVehicleId is null)
@@ -131,7 +131,7 @@ public class TransportOrder
         UpdatedAt = now;
     }
 
-    /// <summary>BR-006: settlement only for Delivered orders.</summary>
+    /// <summary>Settlement only for Delivered orders.</summary>
     public void EnsureCanBeSettled()
     {
         if (Status != TransportOrderStatus.Delivered)
@@ -149,7 +149,7 @@ public class TransportOrder
         UpdatedAt = now;
     }
 
-    /// <summary>BR-005: only Draft, Approved and Assigned orders can be cancelled.</summary>
+    /// <summary>Only Draft, Approved and Assigned orders can be cancelled.</summary>
     public void Cancel(string? reason, DateTime now)
     {
         if (!CanBeCancelled)

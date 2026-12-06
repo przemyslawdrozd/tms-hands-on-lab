@@ -18,7 +18,7 @@ public class Vehicle
 
     public VehicleStatus Status { get; set; } = VehicleStatus.Available;
 
-    /// <summary>Optimistic concurrency token (BR-003). Incremented on every modification.</summary>
+    /// <summary>Optimistic concurrency token. Incremented on every modification.</summary>
     public int Version { get; set; }
 
     public DateTime CreatedAt { get; set; }
@@ -27,7 +27,7 @@ public class Vehicle
 
     public ICollection<VehicleReservation> Reservations { get; set; } = new List<VehicleReservation>();
 
-    /// <summary>BR-010: vehicles in Maintenance or OutOfService cannot be used.</summary>
+    /// <summary>Vehicles in Maintenance or OutOfService cannot be used.</summary>
     public bool IsInService => Status is not (VehicleStatus.Maintenance or VehicleStatus.OutOfService);
 
     public void Touch(DateTime now)

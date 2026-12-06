@@ -72,13 +72,13 @@ describe('OrderDetails', () => {
     const { fixture, el } = await render('Assigned');
     fixture.componentInstance.startShipment();
     httpMock.expectOne('/api/transport-orders/1/start-shipment').flush(
-      { title: 'Business rule violation', status: 409, detail: 'Vehicle is in maintenance.', ruleId: 'BR-010' },
+      { title: 'Business rule violation', status: 409, detail: 'Vehicle is in maintenance.', ruleId: 'VEHICLE_NOT_IN_SERVICE' },
       { status: 409, statusText: 'Conflict' },
     );
     await fixture.whenStable();
     const alert = el.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain('Vehicle is in maintenance.');
-    expect(alert?.textContent).toContain('BR-010');
-    expect(TestBed.inject(NotificationService).notifications()[0].message).toContain('BR-010');
+    expect(alert?.textContent).toContain('VEHICLE_NOT_IN_SERVICE');
+    expect(TestBed.inject(NotificationService).notifications()[0].message).toContain('VEHICLE_NOT_IN_SERVICE');
   });
 });

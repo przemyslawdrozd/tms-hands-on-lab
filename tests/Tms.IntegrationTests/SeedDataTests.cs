@@ -192,7 +192,7 @@ public sealed class SeedDataTests(SeededTmsApiFactory factory) : IClassFixture<S
                     break;
             }
 
-            // BR-003: no overlapping active reservations per vehicle.
+            // No overlapping active reservations per vehicle.
             foreach (var a in active)
             {
                 Assert.DoesNotContain(active, b => b.Id != a.Id && VehicleReservation.Overlaps(a.StartsAt, a.EndsAt, b.StartsAt, b.EndsAt));

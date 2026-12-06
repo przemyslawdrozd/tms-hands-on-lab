@@ -12,12 +12,12 @@ public class DomainBusinessRuleTests
     private static readonly DateTime Now = TestData.Now.AddHours(1);
 
     [Theory]
-    [Trait("Rule", "BR-001")]
+    [Trait("Rule", "ASSIGN_ONLY_APPROVED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Assigned)]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public void AssignVehicle_OrderNotApproved_ThrowsBR001(TransportOrderStatus status)
+    public void AssignVehicle_OrderNotApproved_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
 
@@ -28,8 +28,8 @@ public class DomainBusinessRuleTests
     }
 
     [Fact]
-    [Trait("Rule", "BR-001")]
-    public void AssignVehicle_ApprovedOrder_SetsVehicleAndAssigned_BR001()
+    [Trait("Rule", "ASSIGN_ONLY_APPROVED")]
+    public void AssignVehicle_ApprovedOrder_SetsVehicleAndAssigned()
     {
         var order = TestData.Order(TransportOrderStatus.Approved);
         var vehicle = TestData.Vehicle();
@@ -43,8 +43,8 @@ public class DomainBusinessRuleTests
     }
 
     [Fact]
-    [Trait("Rule", "BR-004")]
-    public void StartShipment_AssignedWithoutVehicle_ThrowsBR004()
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
+    public void StartShipment_AssignedWithoutVehicle_Throws()
     {
         var order = TestData.Order(TransportOrderStatus.Assigned);
         order.AssignedVehicleId = null;
@@ -56,12 +56,12 @@ public class DomainBusinessRuleTests
     }
 
     [Theory]
-    [Trait("Rule", "BR-004")]
+    [Trait("Rule", "START_ONLY_ASSIGNED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Approved)]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Delivered)]
-    public void StartShipment_WrongStatus_ThrowsBR004(TransportOrderStatus status)
+    public void StartShipment_WrongStatus_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
         order.AssignedVehicleId = 3;
@@ -72,12 +72,12 @@ public class DomainBusinessRuleTests
     }
 
     [Theory]
-    [Trait("Rule", "BR-005")]
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Delivered)]
     [InlineData(TransportOrderStatus.Settled)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public void Cancel_StartedOrFinishedOrder_ThrowsBR005(TransportOrderStatus status)
+    public void Cancel_StartedOrFinishedOrder_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
 
@@ -89,11 +89,11 @@ public class DomainBusinessRuleTests
     }
 
     [Theory]
-    [Trait("Rule", "BR-005")]
+    [Trait("Rule", "CANCELLATION_RESTRICTED")]
     [InlineData("  Customer withdrew  ", "Customer withdrew")]
     [InlineData("   ", null)]
     [InlineData(null, null)]
-    public void Cancel_DraftOrder_SetsCancelledAndNormalizedReason_BR005(string? reason, string? expected)
+    public void Cancel_DraftOrder_SetsCancelledAndNormalizedReason(string? reason, string? expected)
     {
         var order = TestData.Order(TransportOrderStatus.Draft);
 
@@ -104,14 +104,14 @@ public class DomainBusinessRuleTests
     }
 
     [Theory]
-    [Trait("Rule", "BR-006")]
+    [Trait("Rule", "SETTLE_ONLY_DELIVERED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Approved)]
     [InlineData(TransportOrderStatus.Assigned)]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Settled)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public void EnsureCanBeSettled_NotDelivered_ThrowsBR006(TransportOrderStatus status)
+    public void EnsureCanBeSettled_NotDelivered_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
 
@@ -121,20 +121,20 @@ public class DomainBusinessRuleTests
     }
 
     [Theory]
-    [Trait("Rule", "BR-010")]
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
     [InlineData(VehicleStatus.Available, true)]
     [InlineData(VehicleStatus.Reserved, true)]
     [InlineData(VehicleStatus.InTransit, true)]
     [InlineData(VehicleStatus.Maintenance, false)]
     [InlineData(VehicleStatus.OutOfService, false)]
-    public void Vehicle_IsInService_FalseForMaintenanceAndOutOfService_BR010(VehicleStatus status, bool expected)
+    public void Vehicle_IsInService_FalseForMaintenanceAndOutOfService(VehicleStatus status, bool expected)
     {
         Assert.Equal(expected, TestData.Vehicle(status).IsInService);
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    public void Vehicle_Touch_IncrementsConcurrencyVersion_BR003()
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    public void Vehicle_Touch_IncrementsConcurrencyVersion()
     {
         var vehicle = TestData.Vehicle();
 

@@ -11,7 +11,7 @@ namespace Tms.UnitTests.Services;
 public class VehicleAssignmentServiceTests : ServiceTestBase
 {
     [Fact]
-    [Trait("Rule", "BR-001")]
+    [Trait("Rule", "ASSIGN_ONLY_APPROVED")]
     public async Task AssignVehicle_ApprovedOrder_CreatesActiveReservationAndUpdatesStatuses()
     {
         var vehicle = TestData.Vehicle();
@@ -44,14 +44,14 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-001")]
+    [Trait("Rule", "ASSIGN_ONLY_APPROVED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Assigned)]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Delivered)]
     [InlineData(TransportOrderStatus.Settled)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public async Task AssignVehicle_OrderNotApproved_ThrowsBR001(TransportOrderStatus status)
+    public async Task AssignVehicle_OrderNotApproved_Throws(TransportOrderStatus status)
     {
         var vehicle = TestData.Vehicle();
         var order = TestData.Order(status);
@@ -64,8 +64,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-002")]
-    public async Task AssignVehicle_CargoExceedsCapacity_ThrowsBR002()
+    [Trait("Rule", "VEHICLE_CAPACITY")]
+    public async Task AssignVehicle_CargoExceedsCapacity_Throws()
     {
         var vehicle = TestData.Vehicle(maxCapacityKg: 3_500m);
         var order = TestData.Order(cargoWeightKg: 3_500.01m);
@@ -78,8 +78,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-002")]
-    public async Task AssignVehicle_CargoEqualToCapacity_Succeeds_BR002()
+    [Trait("Rule", "VEHICLE_CAPACITY")]
+    public async Task AssignVehicle_CargoEqualToCapacity_Succeeds()
     {
         var vehicle = TestData.Vehicle(maxCapacityKg: 3_500m);
         var order = TestData.Order(cargoWeightKg: 3_500m);
@@ -91,13 +91,13 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-003")]
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
     [InlineData(-12, 12)] // overlaps the start of the existing reservation
     [InlineData(12, 72)]  // overlaps the end
     [InlineData(6, 30)]   // fully inside
     [InlineData(-24, 72)] // fully contains
     [InlineData(0, 48)]   // identical
-    public async Task AssignVehicle_OverlappingActiveReservation_ThrowsBR003(int startOffsetHours, int endOffsetHours)
+    public async Task AssignVehicle_OverlappingActiveReservation_Throws(int startOffsetHours, int endOffsetHours)
     {
         var vehicle = TestData.Vehicle();
         var first = TestData.Order(); // [Pickup, Pickup + 48h)
@@ -116,10 +116,10 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-003")]
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
     [InlineData(48, 96)]   // new.start == existing.end
     [InlineData(-48, 0)]   // new.end == existing.start
-    public async Task AssignVehicle_TouchingBoundaries_IsAllowed_BR003(int startOffsetHours, int endOffsetHours)
+    public async Task AssignVehicle_TouchingBoundaries_IsAllowed(int startOffsetHours, int endOffsetHours)
     {
         var vehicle = TestData.Vehicle();
         var first = TestData.Order();
@@ -140,8 +140,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    public async Task AssignVehicle_OverlapWithReleasedReservation_IsAllowed_BR003()
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    public async Task AssignVehicle_OverlapWithReleasedReservation_IsAllowed()
     {
         var vehicle = TestData.Vehicle();
         var cancelled = TestData.Order();
@@ -156,8 +156,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    public async Task DatabaseTrigger_RejectsOverlappingActiveReservationInsert_BR003()
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    public async Task DatabaseTrigger_RejectsOverlappingActiveReservationInsert()
     {
         var vehicle = TestData.Vehicle();
         var a = TestData.Order();
@@ -173,8 +173,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    public async Task DatabaseTrigger_AllowsTouchingReservationInsert_BR003()
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    public async Task DatabaseTrigger_AllowsTouchingReservationInsert()
     {
         var vehicle = TestData.Vehicle();
         var a = TestData.Order();
@@ -189,8 +189,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    public async Task ConcurrentVehicleModification_IsRejectedByVersionToken_BR003()
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    public async Task ConcurrentVehicleModification_IsRejectedByVersionToken()
     {
         var vehicle = TestData.Vehicle();
         await Db.SeedAsync(vehicle);
@@ -209,10 +209,10 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-010")]
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
     [InlineData(VehicleStatus.Maintenance)]
     [InlineData(VehicleStatus.OutOfService)]
-    public async Task AssignVehicle_VehicleNotInService_ThrowsBR010(VehicleStatus status)
+    public async Task AssignVehicle_VehicleNotInService_Throws(VehicleStatus status)
     {
         var vehicle = TestData.Vehicle(status);
         var order = TestData.Order();
@@ -238,8 +238,8 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-003")]
-    [Trait("Rule", "BR-010")]
+    [Trait("Rule", "NO_OVERLAPPING_RESERVATIONS")]
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
     public async Task GetAvailableVehicles_ExcludesBusyOutOfServiceAndTooSmallVehicles()
     {
         var free = TestData.Vehicle(maxCapacityKg: 8_000m);
@@ -259,10 +259,10 @@ public class VehicleAssignmentServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-008")]
+    [Trait("Rule", "DELIVERY_AFTER_PICKUP")]
     [InlineData(0)]
     [InlineData(-1)]
-    public async Task GetAvailableVehicles_ToNotAfterFrom_ThrowsBR008(int hours)
+    public async Task GetAvailableVehicles_ToNotAfterFrom_Throws(int hours)
     {
         var ex = await Assert.ThrowsAsync<RequestValidationException>(() =>
             AssignmentService().GetAvailableVehiclesAsync(TestData.Pickup, TestData.Pickup.AddHours(hours), null));

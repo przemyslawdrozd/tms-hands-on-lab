@@ -224,8 +224,7 @@ namespace Tms.Infrastructure.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Settlements_TransportOrderId",
                 table: "Settlements",
-                column: "TransportOrderId",
-                unique: true);
+                column: "TransportOrderId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Shipments_Status",
@@ -285,7 +284,7 @@ namespace Tms.Infrastructure.Migrations
                 table: "Vehicles",
                 column: "Status");
 
-            // BR-003: DB-level guarantee against overlapping Active reservations of the same vehicle.
+            // DB-level guarantee against overlapping Active reservations of the same vehicle.
             migrationBuilder.Sql(ReservationOverlapTriggerSql.CreateInsertTrigger);
             migrationBuilder.Sql(ReservationOverlapTriggerSql.CreateUpdateTrigger);
         }

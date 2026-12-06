@@ -17,7 +17,7 @@ Read this before drafting `backend-components.mmd` and `data-flow.mmd`.
 - Sources → processes → stores → sinks: e.g. HTTP request, seed data, migrations → validation/business rules
   → EF Core conversions → SQLite (tables, triggers) → error translation → Problem Details response.
 - Label edges with the data, not the call (e.g. `"order DTO (JSON)"`, `"UTC DateTime"`, `"constraint error"`).
-- Show where business rules (BR-xxx) are enforced only when the evidence is explicit.
+- Show where business rules are enforced only when the evidence is explicit.
 
 ## 3. Mermaid conventions
 

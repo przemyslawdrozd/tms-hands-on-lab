@@ -16,7 +16,7 @@ export class SettlementsService {
     return this.http.get<SettlementDto>(apiUrl(`/api/settlements/${id}`));
   }
 
-  /** POST /api/transport-orders/{id}/settlement — only for Delivered orders (BR-006, BR-007). */
+  /** POST /api/transport-orders/{id}/settlement — only for Delivered orders. */
   create(transportOrderId: number, request: CreateSettlementRequest): Observable<SettlementDto> {
     return this.http.post<SettlementDto>(
       apiUrl(`/api/transport-orders/${transportOrderId}/settlement`),

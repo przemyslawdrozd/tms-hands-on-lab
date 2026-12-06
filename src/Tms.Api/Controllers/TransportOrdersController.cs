@@ -52,7 +52,7 @@ public class TransportOrdersController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public Task<TransportOrderDto> Approve(int id, CancellationToken ct) => orders.ApproveAsync(id, ct);
 
-    /// <summary>Assigns a vehicle (BR-001, BR-002, BR-003, BR-010).</summary>
+    /// <summary>Assigns a vehicle to an Approved order.</summary>
     [HttpPost("{id:int}/assign-vehicle")]
     [ProducesResponseType<TransportOrderDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
@@ -61,7 +61,7 @@ public class TransportOrdersController(
     public Task<TransportOrderDto> AssignVehicle(int id, AssignVehicleRequest request, CancellationToken ct) =>
         assignments.AssignVehicleAsync(id, request, ct);
 
-    /// <summary>Cancels a Draft/Approved/Assigned order and releases its reservation (BR-005).</summary>
+    /// <summary>Cancels a Draft/Approved/Assigned order and releases its reservation.</summary>
     [HttpPost("{id:int}/cancel")]
     [ProducesResponseType<TransportOrderDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
@@ -72,7 +72,7 @@ public class TransportOrdersController(
         CancellationToken ct) =>
         orders.CancelAsync(id, request, ct);
 
-    /// <summary>Starts the shipment of an Assigned order (BR-004, BR-010).</summary>
+    /// <summary>Starts the shipment of an Assigned order.</summary>
     [HttpPost("{id:int}/start-shipment")]
     [ProducesResponseType<ShipmentDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
@@ -83,7 +83,7 @@ public class TransportOrdersController(
         return CreatedAtAction(nameof(ShipmentsController.GetById), "Shipments", new { id = shipment.Id }, shipment);
     }
 
-    /// <summary>Creates the settlement of a Delivered order (BR-006, BR-007, BR-009).</summary>
+    /// <summary>Creates the settlement of a Delivered order.</summary>
     [HttpPost("{id:int}/settlement")]
     [ProducesResponseType<SettlementDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]

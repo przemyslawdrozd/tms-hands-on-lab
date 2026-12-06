@@ -1,6 +1,6 @@
 namespace Tms.Core.Exceptions;
 
-/// <summary>Input validation failed (HTTP 400). <see cref="RuleId"/> is set for BR-008 / BR-009 violations.</summary>
+/// <summary>Input validation failed (HTTP 400). <see cref="RuleId"/> is set for date-order and positive-value violations.</summary>
 public class RequestValidationException : Exception
 {
     public RequestValidationException(string? ruleId, IDictionary<string, string[]> errors)

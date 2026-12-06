@@ -47,7 +47,7 @@ public sealed class ValidationErrors
         return this;
     }
 
-    /// <summary>BR-009: numeric values must be greater than zero.</summary>
+    /// <summary>Numeric values must be greater than zero.</summary>
     public ValidationErrors Positive(string field, decimal value)
     {
         if (value <= 0)

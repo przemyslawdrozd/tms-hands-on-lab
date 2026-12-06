@@ -108,7 +108,7 @@ public class TransportOrderService(ITmsDbContext db, TimeProvider timeProvider, 
         return order.ToDto();
     }
 
-    /// <summary>BR-005: cancels a Draft/Approved/Assigned order and releases its active reservation.</summary>
+    /// <summary>Cancels a Draft/Approved/Assigned order and releases its active reservation.</summary>
     public async Task<TransportOrderDto> CancelAsync(
         int id,
         CancelTransportOrderRequest? request,

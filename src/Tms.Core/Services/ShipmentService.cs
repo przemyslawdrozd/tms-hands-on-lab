@@ -8,7 +8,7 @@ using Tms.Core.Models;
 
 namespace Tms.Core.Services;
 
-/// <summary>Shipment execution: start (BR-004, BR-010), tracking events and delivery.</summary>
+/// <summary>Shipment execution: start, tracking events and delivery.</summary>
 public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogger<ShipmentService> logger)
 {
     public const int MaxLocationLength = 200;

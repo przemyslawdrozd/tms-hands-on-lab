@@ -6,7 +6,7 @@ rules (safety, commands, architecture invariants, definition of done) live there
 ## Custom agents (`.github/agents/`)
 
 - `orchestrator` - multi-step changes that need a controlled SDLC; it delegates to the specialists below.
-- `tms-domain-analyst` - read-only spec for a feature or bug against BR-001..BR-010, the lifecycle and the Problem
+- `tms-domain-analyst` - read-only spec for a feature or bug against the business rules, the lifecycle and the Problem
   Details contract. Use before implementing a feature, changing a rule or fixing a domain bug.
 - `tms-test-engineer` - writes and runs tests only (xUnit, WebApplicationFactory, Angular Vitest). Use to reproduce a
   bug, implement a test plan, close test gaps or add characterization tests before refactoring.

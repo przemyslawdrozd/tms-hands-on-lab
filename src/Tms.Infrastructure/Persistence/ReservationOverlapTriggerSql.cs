@@ -1,13 +1,13 @@
 namespace Tms.Infrastructure.Persistence;
 
 /// <summary>
-/// BR-003 DB-level guarantee: SQLite triggers aborting any insert/update that would create two overlapping
+/// DB-level guarantee: SQLite triggers aborting any insert/update that would create two overlapping
 /// Active reservations for the same vehicle. Intervals are half-open [StartsAt, EndsAt), so touching boundaries
 /// are allowed. Timestamps are stored as ISO-like TEXT and therefore compare correctly as strings.
 /// </summary>
 public static class ReservationOverlapTriggerSql
 {
-    public const string ErrorMessage = "BR-003: vehicle already has an overlapping active reservation";
+    public const string ErrorMessage = "NO_OVERLAPPING_RESERVATIONS: vehicle already has an overlapping active reservation";
 
     public const string CreateInsertTrigger = $"""
         CREATE TRIGGER IF NOT EXISTS "TR_VehicleReservations_PreventOverlap_Insert"

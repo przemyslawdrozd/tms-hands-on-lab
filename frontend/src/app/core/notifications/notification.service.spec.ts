@@ -29,10 +29,10 @@ describe('NotificationService', () => {
   });
 
   it('creates error toasts from ApiError including the rule id', () => {
-    service.fromError(new ApiError(409, 'Conflict', 'Order is not Approved.', 'BR-001'), 'Assignment failed');
+    service.fromError(new ApiError(409, 'Conflict', 'Order is not Approved.', 'ASSIGN_ONLY_APPROVED'), 'Assignment failed');
     const [toast] = service.notifications();
     expect(toast.kind).toBe('error');
     expect(toast.title).toBe('Assignment failed');
-    expect(toast.message).toBe('Order is not Approved. (BR-001)');
+    expect(toast.message).toBe('Order is not Approved. (ASSIGN_ONLY_APPROVED)');
   });
 });

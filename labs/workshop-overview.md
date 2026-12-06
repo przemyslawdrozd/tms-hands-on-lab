@@ -16,7 +16,7 @@ introduce or discover them.
 | Phase | Name | Content |
 |---|---|---|
 | 0 | Environment | Toolchain verification and setup scripts |
-| 1 | Shared Core | This baseline: domain, BR-001…BR-010, API, UI, seed data, tests, docs |
+| 1 | Shared Core | This baseline: domain, business rules, API, UI, seed data, tests, docs |
 | 2 | Greenfield Lab | Branch `lab/greenfield` — architecture design, DDD, spec-driven development, agentic feature implementation |
 | 3 | Legacy Lab | Branch `lab/legacy` — codebase discovery, reverse engineering, knowledge base, safe refactoring, bug fixing |
 | 4 | AI Engineering Environment | Copilot customization and tooling for the labs |
@@ -36,7 +36,9 @@ Both tracks share the same domain and business rules.
 ## Legacy lab tasks
 
 - [TMS-LEGACY-001 — Codebase Discovery](legacy/TMS-LEGACY-001-codebase-discovery.md)
-- [TMS-LEGACY-003 — Duplicate Transport Settlement](legacy/TMS-LEGACY-003-duplicate-transport-settlement.md)
+- [TMS-LEGACY-002 — Reverse Engineering & Knowledge Base](legacy/TMS-LEGACY-002-reverse-engineering-knowledge-base.md)
+- [TMS-LEGACY-003 — Agent-Ready Codebase](legacy/TMS-LEGACY-003-agent-ready-codebase.md)
+- [TMS-LEGACY-004 — Duplicate Transport Settlement](legacy/TMS-LEGACY-004-duplicate-transport-settlement.md)
 
 ## Suggested participant prerequisites
 

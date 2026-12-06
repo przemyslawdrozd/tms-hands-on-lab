@@ -10,8 +10,8 @@ using Tms.IntegrationTests.Infrastructure;
 namespace Tms.IntegrationTests;
 
 /// <summary>
-/// Database-level guarantees created by the real migration (bypassing the services): the BR-003 overlap trigger and
-/// the BR-007 unique index. Database: <b>empty</b> (migrated, no seed); rows are inserted directly via DbContext.
+/// Database-level guarantees created by the real migration (bypassing the services): the reservation overlap trigger
+/// and the unique indexes. Database: <b>empty</b> (migrated, no seed); rows are inserted directly via DbContext.
 /// </summary>
 public sealed class DatabaseConstraintTests(EmptyTmsApiFactory factory) : IClassFixture<EmptyTmsApiFactory>
 {

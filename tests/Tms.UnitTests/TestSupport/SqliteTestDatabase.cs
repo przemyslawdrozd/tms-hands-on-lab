@@ -6,7 +6,7 @@ namespace Tms.UnitTests.TestSupport;
 
 /// <summary>
 /// Real SQLite in-memory database (kept alive by an open connection) with all migrations applied,
-/// including the BR-003 overlap triggers. Each <see cref="CreateContext"/> call returns a fresh context
+/// including the reservation overlap triggers. Each <see cref="CreateContext"/> call returns a fresh context
 /// so that arrange / act / assert never share the change tracker.
 /// </summary>
 public sealed class SqliteTestDatabase : IDisposable

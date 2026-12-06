@@ -49,7 +49,7 @@ integration tests that involve concurrency twice to detect flakiness.
 
 ## Output format
 
-1. **Tests added or changed**: table `File | Test name | Covers (BR / acceptance criterion / bug)`.
+1. **Tests added or changed**: table `File | Test name | Covers (rule / acceptance criterion / bug)`.
 2. **Commands run**: each command with passed, failed and skipped counts.
 3. **Red/green evidence** for bug reproductions: the failing assertion message.
 4. **Suspected production defects**: file, evidence and the test that exposes it.

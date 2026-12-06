@@ -8,7 +8,7 @@ using Tms.IntegrationTests.Infrastructure;
 namespace Tms.IntegrationTests;
 
 /// <summary>
-/// Concurrent requests against the same SQLite file (BR-003 under contention).
+/// Concurrent requests against the same SQLite file (vehicle reservations under contention).
 /// Database: <b>empty</b> (migrated, no seed) — each test creates its own vehicle and orders.
 /// </summary>
 public sealed class ConcurrencyTests(EmptyTmsApiFactory factory) : IClassFixture<EmptyTmsApiFactory>

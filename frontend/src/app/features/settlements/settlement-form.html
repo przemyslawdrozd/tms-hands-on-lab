@@ -22,7 +22,7 @@
     @if (!canSettle()) {
       <div class="alert alert--warning" role="alert">
         <div>
-          Only Delivered orders can be settled (BR-006). This order is {{ o.status }}.
+          Only Delivered orders can be settled. This order is {{ o.status }}.
           @if (o.settlementId) {
             <a [routerLink]="['/settlements', o.settlementId]">View existing settlement #{{ o.settlementId }}</a>
           }

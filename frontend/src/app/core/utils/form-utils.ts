@@ -1,7 +1,7 @@
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { ApiError } from '../errors/api-error';
 
-/** Value must be a number strictly greater than zero (BR-009). Empty values are left to `required`. */
+/** Value must be a number strictly greater than zero. Empty values are left to `required`. */
 export const positiveNumber: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
   const value = control.value;
   if (value === null || value === undefined || value === '') {
@@ -11,7 +11,7 @@ export const positiveNumber: ValidatorFn = (control: AbstractControl): Validatio
   return Number.isFinite(n) && n > 0 ? null : { positive: true };
 };
 
-/** Group validator: `endKey` must be strictly after `startKey` (BR-008). Sets error on the group. */
+/** Group validator: `endKey` must be strictly after `startKey`. Sets error on the group. */
 export function dateAfter(startKey: string, endKey: string, errorKey = 'dateOrder'): ValidatorFn {
   return (group: AbstractControl): ValidationErrors | null => {
     const start = group.get(startKey)?.value;

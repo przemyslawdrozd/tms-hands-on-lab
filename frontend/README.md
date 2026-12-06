@@ -37,5 +37,5 @@ src/app/
 
 The interceptor converts every HTTP failure into an `ApiError` (title, detail, `ruleId`, field `errors`).
 Network failures and 5xx responses raise a global toast; 4xx errors are shown in context (inline alert,
-field errors mapped onto form controls, error toast). Client-side validation mirrors BR-008/BR-009, but the
+field errors mapped onto form controls, error toast). Client-side validation mirrors the backend date and positive-value checks, but the
 backend remains the source of truth.

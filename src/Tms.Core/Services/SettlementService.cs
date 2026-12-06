@@ -7,7 +7,7 @@ using Tms.Core.Models;
 
 namespace Tms.Core.Services;
 
-/// <summary>Settlement of delivered transport orders (BR-006, BR-007, BR-009).</summary>
+/// <summary>Settlement of delivered transport orders.</summary>
 public class SettlementService(ITmsDbContext db, TimeProvider timeProvider, ILogger<SettlementService> logger)
 {
     public const int MaxChargeDescriptionLength = 200;

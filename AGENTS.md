@@ -55,7 +55,7 @@ cd frontend; npm run test:ci -- --filter="^Dashboard"
   `UtcDateTime`.
 - Multi-entity operations use explicit transactions with `PersistenceGuard.SaveAndCommitAsync` or `SaveAsync`, which
   translate concurrency and constraint errors into domain exceptions.
-- BR-003 (vehicle reservations) is enforced at three levels: service overlap checks, `Vehicle.Version` optimistic
+- Vehicle reservation overlaps are prevented at three levels: service overlap checks, `Vehicle.Version` optimistic
   concurrency, and SQLite triggers. Preserve all three where applicable.
 - Read paths use `AsNoTracking().WithDetails()` (or matching query extensions); `DtoMapper` only exposes loaded
   navigations.
@@ -69,9 +69,12 @@ cd frontend; npm run test:ci -- --filter="^Dashboard"
 ## Safety
 
 - Never run `git init`, `git commit` or `git push`, including through aliases or scripts.
-- Work only on the current state of the code (the latest commit plus uncommitted changes). Do not inspect git
-  history: no `git log`, `git show`, `git blame`, `git reflog`, diffs against earlier commits, or checking out older
-  revisions. `git status` and `git diff` / `git diff HEAD` for uncommitted changes are allowed.
+- Work only on the current branch and the current state of the code (the latest commit plus uncommitted changes).
+  Do not inspect git history: no `git log`, `git show`, `git blame`, `git reflog`, diffs against earlier commits, or
+  checking out older revisions. Do not look at other branches, tags, remotes or stashes: no `git branch -a/-r`,
+  `git checkout`/`git switch`, `git fetch`/`git pull`, `git diff <other-ref>`, `git ls-remote`, `git worktree`,
+  `git stash list/show`, reading `.git/` directly, or fetching other refs through `gh` or GitHub tools.
+  `git status` and `git diff` / `git diff HEAD` for uncommitted changes are allowed.
 - Never reset or delete `src/Tms.Api/App_Data/tms-lab.db` (`.\scripts\reset-database.ps1`) without explicit user
   confirmation. Tests must never use it; they use in-memory or unique temporary SQLite databases.
 - Files use CRLF line endings (`.editorconfig`). Do not reformat code you are not changing.

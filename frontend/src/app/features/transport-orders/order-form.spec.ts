@@ -93,7 +93,7 @@ describe('OrderForm', () => {
       {
         title: 'One or more validation errors occurred.',
         status: 400,
-        ruleId: 'BR-009',
+        ruleId: 'POSITIVE_VALUES',
         errors: { CargoWeightKg: ['Cargo weight must be greater than zero.'] },
       },
       { status: 400, statusText: 'Bad Request' },
@@ -103,7 +103,7 @@ describe('OrderForm', () => {
     expect(component.form.controls.cargoWeightKg.hasError('server')).toBe(true);
     expect(el.querySelector('#cargoWeightKg-error')?.textContent).toContain('Cargo weight must be greater than zero.');
     const alert = el.querySelector('[role="alert"]');
-    expect(alert?.textContent).toContain('BR-009');
+    expect(alert?.textContent).toContain('POSITIVE_VALUES');
     expect(TestBed.inject(NotificationService).notifications()[0].kind).toBe('error');
   });
 

@@ -40,7 +40,7 @@ public static class ApiConfiguration
             document.Info.Version = "v1";
             document.Info.Description =
                 "Phase 1 shared core: transport orders, fleet, tracking, settlements and dashboard. " +
-                "Errors use RFC 9457 Problem Details with an optional ruleId (BR-001..BR-010, LIFECYCLE).";
+                "Errors use RFC 9457 Problem Details with an optional ruleId.";
             return Task.CompletedTask;
         }));
 

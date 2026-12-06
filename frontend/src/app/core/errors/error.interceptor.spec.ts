@@ -35,19 +35,19 @@ describe('errorInterceptor', () => {
 
   it('maps a 409 ProblemDetails to ApiError with ruleId and does not show a global toast', async () => {
     const error = await fail(409, {
-      type: 'https://tms/rules/BR-002',
+      type: 'https://tms/rules/VEHICLE_CAPACITY',
       title: 'Business rule violation',
       status: 409,
       detail: 'Cargo weight exceeds vehicle capacity.',
-      ruleId: 'BR-002',
+      ruleId: 'VEHICLE_CAPACITY',
       traceId: 'abc',
     });
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(409);
-    expect(error.ruleId).toBe('BR-002');
+    expect(error.ruleId).toBe('VEHICLE_CAPACITY');
     expect(error.detail).toBe('Cargo weight exceeds vehicle capacity.');
-    expect(error.summary).toBe('Cargo weight exceeds vehicle capacity. (BR-002)');
+    expect(error.summary).toBe('Cargo weight exceeds vehicle capacity. (VEHICLE_CAPACITY)');
     expect(error.traceId).toBe('abc');
     expect(notifications.notifications()).toHaveLength(0);
   });
@@ -56,12 +56,12 @@ describe('errorInterceptor', () => {
     const error = await fail(400, {
       title: 'One or more validation errors occurred.',
       status: 400,
-      ruleId: 'BR-008',
+      ruleId: 'DELIVERY_AFTER_PICKUP',
       errors: { PlannedDeliveryDate: ['Delivery must be after pickup.'] },
     });
 
     expect(error.isValidation).toBe(true);
-    expect(error.ruleId).toBe('BR-008');
+    expect(error.ruleId).toBe('DELIVERY_AFTER_PICKUP');
     expect(error.fieldMessages).toEqual(['PlannedDeliveryDate: Delivery must be after pickup.']);
   });
 

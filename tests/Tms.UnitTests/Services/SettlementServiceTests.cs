@@ -72,13 +72,13 @@ public class SettlementServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-006")]
+    [Trait("Rule", "SETTLE_ONLY_DELIVERED")]
     [InlineData(TransportOrderStatus.Draft)]
     [InlineData(TransportOrderStatus.Approved)]
     [InlineData(TransportOrderStatus.Assigned)]
     [InlineData(TransportOrderStatus.InTransit)]
     [InlineData(TransportOrderStatus.Cancelled)]
-    public async Task Create_OrderNotDelivered_ThrowsBR006(TransportOrderStatus status)
+    public async Task Create_OrderNotDelivered_Throws(TransportOrderStatus status)
     {
         var order = TestData.Order(status);
         await Db.SeedAsync(order);
@@ -93,10 +93,10 @@ public class SettlementServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-009")]
+    [Trait("Rule", "POSITIVE_VALUES")]
     [InlineData("0")]
     [InlineData("-4.5")]
-    public async Task Create_NonPositiveRate_ThrowsBR009(string rate)
+    public async Task Create_NonPositiveRate_Throws(string rate)
     {
         var order = await DeliveredOrderAsync();
 
@@ -110,11 +110,11 @@ public class SettlementServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-009")]
+    [Trait("Rule", "POSITIVE_VALUES")]
     [InlineData("0")]
     [InlineData("-10")]
     [InlineData("0.004")] // rounds to 0.00
-    public async Task Create_NonPositiveChargeAmount_ThrowsBR009(string amount)
+    public async Task Create_NonPositiveChargeAmount_Throws(string amount)
     {
         var order = await DeliveredOrderAsync();
         var request = new CreateSettlementRequest

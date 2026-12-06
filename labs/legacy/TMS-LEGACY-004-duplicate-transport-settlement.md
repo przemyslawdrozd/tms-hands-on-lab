@@ -1,4 +1,4 @@
-# TMS-LEGACY-003 — Duplicate Transport Settlement
+# TMS-LEGACY-004 — Duplicate Transport Settlement
 
 ## Problem description
 

@@ -8,7 +8,7 @@ using Tms.Core.Models;
 
 namespace Tms.Core.Services;
 
-/// <summary>Vehicle assignment (BR-001, BR-002, BR-003, BR-010) and availability search.</summary>
+/// <summary>Vehicle assignment and availability search.</summary>
 public class VehicleAssignmentService(
     ITmsDbContext db,
     TimeProvider timeProvider,
@@ -155,7 +155,7 @@ public class VehicleAssignmentService(
             .ToList();
     }
 
-    /// <summary>BR-010.</summary>
+    /// <summary>The vehicle must be in service.</summary>
     private static void EnsureVehicleInService(Vehicle vehicle)
     {
         if (!vehicle.IsInService)
@@ -166,7 +166,7 @@ public class VehicleAssignmentService(
         }
     }
 
-    /// <summary>BR-002.</summary>
+    /// <summary>The cargo must fit the vehicle capacity.</summary>
     private static void EnsureCapacity(Vehicle vehicle, TransportOrder order)
     {
         if (order.CargoWeightKg > vehicle.MaxCapacityKg)
@@ -178,7 +178,7 @@ public class VehicleAssignmentService(
         }
     }
 
-    /// <summary>BR-003 (application-level check; the DB trigger and concurrency token are the safety net).</summary>
+    /// <summary>No overlapping active reservations (application-level check; the DB trigger and concurrency token are the safety net).</summary>
     private async Task EnsureNoOverlapAsync(Vehicle vehicle, TransportOrder order, CancellationToken cancellationToken)
     {
         var conflict = await db.VehicleReservations.AsNoTracking()

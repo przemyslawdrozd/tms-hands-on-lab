@@ -21,10 +21,10 @@ public class VehicleServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-009")]
+    [Trait("Rule", "POSITIVE_VALUES")]
     [InlineData("0")]
     [InlineData("-1")]
-    public async Task Create_NonPositiveCapacity_ThrowsBR009(string capacity)
+    public async Task Create_NonPositiveCapacity_Throws(string capacity)
     {
         var request = TestData.VehicleRequest() with
         {
@@ -38,8 +38,8 @@ public class VehicleServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-009")]
-    public async Task Update_NonPositiveCapacity_ThrowsBR009()
+    [Trait("Rule", "POSITIVE_VALUES")]
+    public async Task Update_NonPositiveCapacity_Throws()
     {
         var vehicle = TestData.Vehicle();
         await Db.SeedAsync(vehicle);
@@ -51,8 +51,8 @@ public class VehicleServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-002")]
-    public async Task Update_CapacityBelowReservedCargo_ThrowsBR002()
+    [Trait("Rule", "VEHICLE_CAPACITY")]
+    public async Task Update_CapacityBelowReservedCargo_Throws()
     {
         var vehicle = TestData.Vehicle(maxCapacityKg: 10_000m);
         var order = TestData.Order(cargoWeightKg: 6_000m);
@@ -69,10 +69,10 @@ public class VehicleServiceTests : ServiceTestBase
     }
 
     [Theory]
-    [Trait("Rule", "BR-010")]
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
     [InlineData(VehicleStatus.Maintenance)]
     [InlineData(VehicleStatus.OutOfService)]
-    public async Task Update_ToNotInServiceWithActiveReservation_ThrowsBR010(VehicleStatus target)
+    public async Task Update_ToNotInServiceWithActiveReservation_Throws(VehicleStatus target)
     {
         var vehicle = TestData.Vehicle();
         var order = TestData.Order();
@@ -88,8 +88,8 @@ public class VehicleServiceTests : ServiceTestBase
     }
 
     [Fact]
-    [Trait("Rule", "BR-010")]
-    public async Task Update_AvailableToMaintenanceWithoutReservations_Succeeds_BR010()
+    [Trait("Rule", "VEHICLE_NOT_IN_SERVICE")]
+    public async Task Update_AvailableToMaintenanceWithoutReservations_Succeeds()
     {
         var vehicle = TestData.Vehicle();
         await Db.SeedAsync(vehicle);

@@ -21,7 +21,7 @@ public class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(v => v.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasIndex(v => v.Status);
 
-        // BR-003: optimistic concurrency token, incremented by the application on every change.
+        // Optimistic concurrency token, incremented by the application on every change.
         builder.Property(v => v.Version).IsConcurrencyToken();
     }
 }

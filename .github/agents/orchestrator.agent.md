@@ -16,7 +16,7 @@ all tasks directly.
 # Available Specialists
 
 - `solution-architect`: architecture, ADRs, diagrams.
-- `tms-domain-analyst`: read-only specifications aligned with BR-001..BR-010.
+- `tms-domain-analyst`: read-only specifications aligned with the business rules.
 - `tms-test-engineer`: tests only.
 - Built-in agents:
   - `code-review`: independent review.

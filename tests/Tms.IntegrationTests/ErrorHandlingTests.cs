@@ -55,7 +55,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task CreateOrder_DeliveryNotAfterPickup_Returns400BR008()
+    public async Task CreateOrder_DeliveryNotAfterPickup_Returns400()
     {
         var pickup = TmsApiClient.PlanningBase;
 
@@ -67,7 +67,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task CreateOrder_NonPositiveValues_Returns400BR009()
+    public async Task CreateOrder_NonPositiveValues_Returns400()
     {
         var request = TmsApiClient.OrderRequest(TmsApiClient.PlanningBase, TmsApiClient.PlanningBase.AddDays(1), cargoWeightKg: 0m, distanceKm: -5m);
 
@@ -86,7 +86,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task CreateVehicle_NonPositiveCapacity_Returns400BR009()
+    public async Task CreateVehicle_NonPositiveCapacity_Returns400()
     {
         var response = await _api.PostAsync("/api/vehicles", new CreateVehicleRequest
         {
@@ -101,7 +101,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task CreateSettlement_NonPositiveRateOrCharge_Returns400BR009_WithoutSettling()
+    public async Task CreateSettlement_NonPositiveRateOrCharge_Returns400_WithoutSettling()
     {
         var response = await _api.SettleRawAsync(DeliveredOrderId, new CreateSettlementRequest
         {
@@ -189,7 +189,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task UpdateReservedVehicle_ToMaintenance_Returns409BR010_AndKeepsStatus()
+    public async Task UpdateReservedVehicle_ToMaintenance_Returns409_AndKeepsStatus()
     {
         const int reservedVehicleId = 9;
         var vehicle = await _api.GetAsync<VehicleDto>($"/api/vehicles/{reservedVehicleId}");
@@ -210,7 +210,7 @@ public sealed class ErrorHandlingTests(SeededTmsApiFactory factory) : IClassFixt
     }
 
     [Fact]
-    public async Task StartShipment_VehicleStillOnAnotherShipment_Returns409BR003()
+    public async Task StartShipment_VehicleStillOnAnotherShipment_Returns409()
     {
         const int vanOnActiveShipmentId = 8;
         var order = await _api.CreateApprovedOrderAsync(TmsApiClient.PlanningBase, TmsApiClient.PlanningBase.AddDays(1));

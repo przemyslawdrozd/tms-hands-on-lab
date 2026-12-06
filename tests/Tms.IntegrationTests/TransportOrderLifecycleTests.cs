@@ -103,7 +103,7 @@ public sealed class TransportOrderLifecycleTests(SeededTmsApiFactory factory) : 
     }
 
     [Fact]
-    public async Task AssignVehicle_OverlappingPeriod_Returns409BR003_AndKeepsSingleReservation()
+    public async Task AssignVehicle_OverlappingPeriod_Returns409_AndKeepsSingleReservation()
     {
         var vehicle = await _api.CreateVehicleAsync();
         var first = await _api.CreateApprovedOrderAsync(Pickup, Delivery);

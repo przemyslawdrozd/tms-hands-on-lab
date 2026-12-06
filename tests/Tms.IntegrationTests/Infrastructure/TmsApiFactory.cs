@@ -13,8 +13,8 @@ namespace Tms.IntegrationTests.Infrastructure;
 /// Hosts the real API (<see cref="Program"/>) against an isolated SQLite <b>file</b> database.
 /// Every factory instance gets its own uniquely named file under the test output directory
 /// (<c>bin/.../TestDatabases/tms-it-{guid}.db</c>) — never <c>src/Tms.Api/App_Data/tms-lab.db</c>.
-/// The real startup path runs (<c>Database:InitializeOnStartup=true</c> → <c>Database.Migrate()</c>), so the BR-003
-/// trigger and unique indexes exist exactly as in production. <c>Database:Seed</c> decides whether the deterministic
+/// The real startup path runs (<c>Database:InitializeOnStartup=true</c> → <c>Database.Migrate()</c>), so the reservation
+/// overlap triggers and unique indexes exist exactly as in production. <c>Database:Seed</c> decides whether the deterministic
 /// seed data is loaded. The file (and its -wal/-shm/-journal siblings) is deleted on dispose.
 /// </summary>
 public abstract class TmsApiFactory : WebApplicationFactory<Program>
