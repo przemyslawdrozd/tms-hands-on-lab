@@ -47,6 +47,8 @@ public class TransportOrder
 
     public ICollection<VehicleReservation> Reservations { get; set; } = new List<VehicleReservation>();
 
+    public ICollection<DelayAlert> DelayAlerts { get; set; } = new List<DelayAlert>();
+
     public bool CanBeCancelled =>
         Status is TransportOrderStatus.Draft or TransportOrderStatus.Approved or TransportOrderStatus.Assigned;
 

@@ -131,6 +131,12 @@ public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogge
     public async Task<TrackingEventDto> AddEventAsync(
         int shipmentId,
         AddTrackingEventRequest request,
+        CancellationToken cancellationToken = default) =>
+        (await RegisterEventAsync(shipmentId, request, cancellationToken)).Event;
+
+    public async Task<TrackingEventRegistrationResult> RegisterEventAsync(
+        int shipmentId,
+        AddTrackingEventRequest request,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -152,6 +158,11 @@ public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogge
                 $"Event type {request.EventType} is recorded by the system. Allowed values: {string.Join(", ", ManualEventTypes)}.");
         }
 
+        if (request.EventType == TrackingEventType.ShipmentDelayed && request.Timestamp is null)
+        {
+            errors.Add("timestamp", "A timestamp is required for ShipmentDelayed events.");
+        }
+
         errors.ThrowIfAny();
 
         if (shipment.Status != ShipmentStatus.InTransit)
@@ -160,13 +171,70 @@ public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogge
                 $"Tracking events can be added only to shipments in transit; shipment {shipment.Id} is {shipment.Status}.");
         }
 
+        var eventType = request.EventType!.Value;
+        var location = request.Location!.Trim();
+        var description = request.Description?.Trim() ?? string.Empty;
+        var timestamp = request.Timestamp is { } ts ? UtcDateTime.Normalize(ts) : timeProvider.UtcNow();
+
+        if (eventType == TrackingEventType.ShipmentDelayed)
+        {
+            await using var transaction = await db.BeginTransactionAsync(cancellationToken);
+
+            var replay = await db.TrackingEvents.AsNoTracking()
+                .FirstOrDefaultAsync(
+                    e => e.ShipmentId == shipment.Id
+                        && e.EventType == eventType
+                        && e.Location == location
+                        && e.Description == description
+                        && e.Timestamp == timestamp,
+                    cancellationToken);
+            if (replay is not null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return new TrackingEventRegistrationResult(replay.ToDto(), Created: false);
+            }
+
+            var delayedEvent = new TrackingEvent
+            {
+                ShipmentId = shipment.Id,
+                EventType = eventType,
+                Location = location,
+                Description = description,
+                Timestamp = timestamp,
+            };
+            db.TrackingEvents.Add(delayedEvent);
+
+            var hasOpenAlert = await db.DelayAlerts.AnyAsync(
+                a => a.TransportOrderId == shipment.TransportOrderId && a.Status == DelayAlertStatus.Open,
+                cancellationToken);
+            if (!hasOpenAlert)
+            {
+                db.DelayAlerts.Add(new DelayAlert
+                {
+                    TransportOrderId = shipment.TransportOrderId,
+                    ShipmentId = shipment.Id,
+                    SourceEvent = delayedEvent,
+                    Description = string.IsNullOrWhiteSpace(description) ? "Shipment delay reported" : description,
+                    Date = timestamp,
+                    Status = DelayAlertStatus.Open,
+                });
+            }
+
+            await PersistenceGuard.SaveAndCommitAsync(db, transaction, cancellationToken);
+
+            logger.LogInformation(
+                "Tracking event {EventType} recorded for shipment {ShipmentId} at {Location}",
+                delayedEvent.EventType, shipment.Id, delayedEvent.Location);
+            return new TrackingEventRegistrationResult(delayedEvent.ToDto(), Created: true);
+        }
+
         var trackingEvent = new TrackingEvent
         {
             ShipmentId = shipment.Id,
-            EventType = request.EventType!.Value,
-            Location = request.Location!.Trim(),
-            Description = request.Description?.Trim() ?? string.Empty,
-            Timestamp = request.Timestamp is { } ts ? UtcDateTime.Normalize(ts) : timeProvider.UtcNow(),
+            EventType = eventType,
+            Location = location,
+            Description = description,
+            Timestamp = timestamp,
         };
         db.TrackingEvents.Add(trackingEvent);
         await PersistenceGuard.SaveAsync(db, cancellationToken);
@@ -174,7 +242,7 @@ public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogge
         logger.LogInformation(
             "Tracking event {EventType} recorded for shipment {ShipmentId} at {Location}",
             trackingEvent.EventType, shipment.Id, trackingEvent.Location);
-        return trackingEvent.ToDto();
+        return new TrackingEventRegistrationResult(trackingEvent.ToDto(), Created: true);
     }
 
     /// <summary>
@@ -206,10 +274,17 @@ public class ShipmentService(ITmsDbContext db, TimeProvider timeProvider, ILogge
         var order = shipment.TransportOrder!;
         var vehicle = shipment.Vehicle!;
         var now = timeProvider.UtcNow();
+        var openAlert = await db.DelayAlerts.SingleOrDefaultAsync(
+            a => a.ShipmentId == shipment.Id && a.Status == DelayAlertStatus.Open,
+            cancellationToken);
 
         order.MarkDelivered(now);
         shipment.Status = ShipmentStatus.Delivered;
         shipment.DeliveredAt = now;
+        if (openAlert is not null)
+        {
+            openAlert.Status = DelayAlertStatus.Resolved;
+        }
         shipment.TrackingEvents.Add(new TrackingEvent
         {
             ShipmentId = shipment.Id,

@@ -196,6 +196,7 @@ public sealed class TransportOrderLifecycleTests(SeededTmsApiFactory factory) : 
         Assert.Equal("Oleśnica", stored.Location);
         Assert.Equal("Passing the S8 junction", stored.Description);
         Assert.Equal(timestamp, stored.Timestamp, TimeSpan.FromMilliseconds(1));
+        Assert.False(await db.DelayAlerts.AnyAsync(a => a.ShipmentId == shipment.Id));
 
         var events = await _api.GetAsync<List<TrackingEventDto>>($"/api/shipments/{shipment.Id}/events");
         Assert.Equal([TrackingEventType.ShipmentStarted, TrackingEventType.LocationUpdated], events.Select(e => e.EventType));

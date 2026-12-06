@@ -21,6 +21,7 @@ describe('Shell (layout)', () => {
       '/transport-orders',
       '/fleet',
       '/tracking',
+      '/alerts',
       '/settlements',
     ]);
     expect(el.querySelector('main#main-content router-outlet')).not.toBeNull();

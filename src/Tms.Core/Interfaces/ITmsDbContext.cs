@@ -19,6 +19,8 @@ public interface ITmsDbContext
 
     DbSet<TrackingEvent> TrackingEvents { get; }
 
+    DbSet<DelayAlert> DelayAlerts { get; }
+
     DbSet<Settlement> Settlements { get; }
 
     DbSet<AdditionalCharge> AdditionalCharges { get; }

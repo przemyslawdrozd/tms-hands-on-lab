@@ -38,10 +38,17 @@ stateDiagram-v2
 |---|---|
 | Assign vehicle | Create `Active` reservation `[PlannedPickupDate, PlannedDeliveryDate)`; order → Assigned (`AssignedVehicleId` set); vehicle → Reserved if it was Available (a Reserved/InTransit vehicle keeps its status); `Vehicle.Version++` |
 | Start shipment | Create `Shipment` (InTransit, `StartedAt`) + `ShipmentStarted` tracking event (location = origin); order → InTransit; vehicle → InTransit; `Vehicle.Version++`. The reservation stays `Active` until delivery. Response 201. |
-| Add tracking event | Only while shipment is InTransit (else 409 `LIFECYCLE`); only `VehicleDeparted`, `LocationUpdated`, `ShipmentDelayed` (system types → 400, no ruleId) |
-| Deliver shipment | Only while shipment is InTransit (else 409 `LIFECYCLE`). `ShipmentDelivered` event (default location = destination); shipment → Delivered (`DeliveredAt`); order → Delivered; reservation → Completed; vehicle → Available, or Reserved if it still has other active reservations; `Vehicle.Version++` |
+| Add tracking event | Only while shipment is InTransit (else 409 `LIFECYCLE`); only `VehicleDeparted`, `LocationUpdated`, `ShipmentDelayed` (system types → 400, no ruleId). A timestamped `ShipmentDelayed` creates a linked `Open` alert atomically; an exact replay returns the original event with 200; later delay events do not replace the open alert's source (BR-011). |
+| Deliver shipment | Only while shipment is InTransit (else 409 `LIFECYCLE`). `ShipmentDelivered` event (default location = destination); shipment → Delivered (`DeliveredAt`); order → Delivered; the associated `Open` delay alert → `Resolved`; reservation → Completed; vehicle → Available, or Reserved if it still has other active reservations; `Vehicle.Version++`. These changes are committed atomically. |
 | Cancel | Order → Cancelled (`CancellationReason`; `AssignedVehicleId` is **kept** for history); active reservation → Released (`ReleasedAt`); vehicle Reserved → Available if no other active reservations remain (other vehicle statuses unchanged), `Vehicle.Version++` |
 | Create settlement | Settlement + additional charges stored atomically; order → Settled |
+
+## Delay alert lifecycle
+
+A delay alert has a lifecycle separate from the shipment and transport-order status transitions. BR-011 defines
+`Open → Resolved` when the associated shipment is delivered. Ticket 01 adds the `Open`/`Resolved` states and
+implements atomic alert creation, exact replay handling and one-open-alert-per-order enforcement. Delivery resolves
+the associated open alert in the same transaction as the shipment, transport-order, reservation and vehicle changes.
 
 ### Resulting vehicle status
 

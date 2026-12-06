@@ -21,6 +21,7 @@ export class Shell {
     { path: '/transport-orders', label: 'Transport orders', icon: '☰' },
     { path: '/fleet', label: 'Fleet', icon: '⛟' },
     { path: '/tracking', label: 'Tracking', icon: '⌖' },
+    { path: '/alerts', label: 'Alerts', icon: '!' },
     { path: '/settlements', label: 'Settlements', icon: '₪' },
   ];
   readonly navOpen = signal(false);

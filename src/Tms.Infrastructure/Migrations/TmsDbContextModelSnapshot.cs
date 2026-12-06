@@ -42,6 +42,48 @@ namespace Tms.Infrastructure.Migrations
                     b.ToTable("AdditionalCharges", (string)null);
                 });
 
+            modelBuilder.Entity("Tms.Core.Models.DelayAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ShipmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SourceEventId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TransportOrderId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShipmentId");
+
+                    b.HasIndex("SourceEventId")
+                        .IsUnique();
+
+                    b.HasIndex("TransportOrderId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Open'");
+
+                    b.ToTable("DelayAlerts", (string)null);
+                });
+
             modelBuilder.Entity("Tms.Core.Models.FreightRate", b =>
                 {
                     b.Property<int>("Id")
@@ -368,6 +410,33 @@ namespace Tms.Infrastructure.Migrations
                     b.Navigation("Settlement");
                 });
 
+            modelBuilder.Entity("Tms.Core.Models.DelayAlert", b =>
+                {
+                    b.HasOne("Tms.Core.Models.Shipment", "Shipment")
+                        .WithMany("DelayAlerts")
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tms.Core.Models.TrackingEvent", "SourceEvent")
+                        .WithOne("DelayAlert")
+                        .HasForeignKey("Tms.Core.Models.DelayAlert", "SourceEventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Tms.Core.Models.TransportOrder", "TransportOrder")
+                        .WithMany("DelayAlerts")
+                        .HasForeignKey("TransportOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Shipment");
+
+                    b.Navigation("SourceEvent");
+
+                    b.Navigation("TransportOrder");
+                });
+
             modelBuilder.Entity("Tms.Core.Models.Settlement", b =>
                 {
                     b.HasOne("Tms.Core.Models.TransportOrder", "TransportOrder")
@@ -445,11 +514,20 @@ namespace Tms.Infrastructure.Migrations
 
             modelBuilder.Entity("Tms.Core.Models.Shipment", b =>
                 {
+                    b.Navigation("DelayAlerts");
+
                     b.Navigation("TrackingEvents");
+                });
+
+            modelBuilder.Entity("Tms.Core.Models.TrackingEvent", b =>
+                {
+                    b.Navigation("DelayAlert");
                 });
 
             modelBuilder.Entity("Tms.Core.Models.TransportOrder", b =>
                 {
+                    b.Navigation("DelayAlerts");
+
                     b.Navigation("Reservations");
 
                     b.Navigation("Settlement");

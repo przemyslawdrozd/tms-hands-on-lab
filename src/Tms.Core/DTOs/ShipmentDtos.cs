@@ -38,6 +38,8 @@ public sealed record AddTrackingEventRequest
     public DateTime? Timestamp { get; init; }
 }
 
+public sealed record TrackingEventRegistrationResult(TrackingEventDto Event, bool Created);
+
 public sealed record DeliverShipmentRequest
 {
     public string? Location { get; init; }

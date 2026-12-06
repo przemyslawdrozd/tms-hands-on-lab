@@ -24,6 +24,10 @@ export const routes: Routes = [
       import('./features/tracking/tracking.routes').then((m) => m.TRACKING_ROUTES),
   },
   {
+    path: 'alerts',
+    loadChildren: () => import('./features/alerts/alerts.routes').then((m) => m.ALERT_ROUTES),
+  },
+  {
     path: 'settlements',
     loadChildren: () =>
       import('./features/settlements/settlements.routes').then((m) => m.SETTLEMENT_ROUTES),

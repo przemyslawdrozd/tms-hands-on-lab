@@ -17,6 +17,7 @@ Shared vocabulary for the TMS lab. Use these terms consistently in code, API, UI
 | **Vehicle Reservation** | A booking of a vehicle for an order over the half-open period `[PlannedPickupDate, PlannedDeliveryDate)`. | Entity `VehicleReservation` (`StartsAt`, `EndsAt`, `Status`) |
 | **Assignment** | Allocating a vehicle to an approved order; creates an Active reservation. | `POST /api/transport-orders/{id}/assign-vehicle` |
 | **Tracking Event** | A timestamped fact about a shipment (departure, position update, delay, delivery). | Entity `TrackingEvent` (`EventType`, `Location`, `Description`, `Timestamp`) |
+| **Delay Alert** | A persistent disruption notice for a transport order, linked to the shipment and the first delay event that opened it. | Entity `DelayAlert` (`TransportOrderId`, `ShipmentId`, `SourceEventId`, `Description`, `Date`, `Status`) |
 | **Freight Rate** | Default price per kilometre for a vehicle type. | Entity `FreightRate` (`VehicleType` unique, `RatePerKm`, `Currency`) |
 | **Settlement** | The final freight calculation for a delivered order; at most one per order. | Entity `Settlement` (`BaseCost`, `AdditionalChargesTotal`, `TotalCost`, `Currency` = `PLN`) |
 | **Additional Charge** | An extra cost added to a settlement (e.g. waiting time, tolls). | Entity `AdditionalCharge` (`Description`, `Amount` > 0) |
@@ -68,9 +69,13 @@ One order has **zero or one** shipment.
 **TrackingEventType**: `ShipmentStarted` and `ShipmentDelivered` (system-generated), `VehicleDeparted`,
 `LocationUpdated`, `ShipmentDelayed` (may be added manually while the shipment is InTransit).
 
+**DelayAlertStatus**: `Open`, `Resolved`. BR-011 permits at most one `Open` alert per transport order; delivery
+resolves it in the accepted lifecycle. Tickets 01 and 02 implement alert creation, replay handling, uniqueness and
+resolution on delivery.
+
 ## Conventions
 
 - All timestamps are UTC; weights in kg; distances in km; money in `PLN`, `decimal`, rounded to 2 decimal places
   with `MidpointRounding.AwayFromZero`.
-- Rule identifiers `BR-001` … `BR-010` and `LIFECYCLE` are used in API errors (`ruleId`), tests and docs —
-  see [business-rules.md](business-rules.md).
+- Rule identifiers `BR-001` … `BR-011` and `LIFECYCLE` are used in business-rule documentation and tests. BR-011's
+  successful replay behavior does not add a `ruleId` to the API response; see [business-rules.md](business-rules.md).

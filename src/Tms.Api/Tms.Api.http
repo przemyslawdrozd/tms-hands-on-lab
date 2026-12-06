@@ -234,6 +234,9 @@ GET {{Tms.Api_HostAddress}}/api/shipments?status=InTransit
 ### Get shipment
 GET {{Tms.Api_HostAddress}}/api/shipments/1
 
+### Active delay alerts (Open only, newest event first)
+GET {{Tms.Api_HostAddress}}/api/alerts?status=active
+
 ### List settlements
 GET {{Tms.Api_HostAddress}}/api/settlements
 

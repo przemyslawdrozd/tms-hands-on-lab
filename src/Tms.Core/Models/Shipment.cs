@@ -21,4 +21,6 @@ public class Shipment
     public DateTime? DeliveredAt { get; set; }
 
     public ICollection<TrackingEvent> TrackingEvents { get; set; } = new List<TrackingEvent>();
+
+    public ICollection<DelayAlert> DelayAlerts { get; set; } = new List<DelayAlert>();
 }

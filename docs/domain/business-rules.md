@@ -1,7 +1,7 @@
 # Business Rules
 
 Binding rule catalogue for Phase 1 (from [`phase-01-implementation-plan.md`](../planning/phase-01-implementation-plan.md) §5–6).
-Every violation returns an RFC 9457 Problem Details response (`application/problem+json`) whose `ruleId` identifies the rule.
+Business-rule violations return an RFC 9457 Problem Details response (`application/problem+json`) whose `ruleId` identifies the rule.
 
 | HTTP | Meaning | `ruleId` |
 |---|---|---|
@@ -163,6 +163,41 @@ such as required fields, max lengths or a duplicate registration number has no `
 - **Tests:**
   - Unit (`tests/Tms.UnitTests`): `DomainBusinessRuleTests.Vehicle_IsInService_FalseForMaintenanceAndOutOfService_BR010`, `VehicleAssignmentServiceTests.AssignVehicle_VehicleNotInService_ThrowsBR010`, `VehicleAssignmentServiceTests.GetAvailableVehicles_ExcludesBusyOutOfServiceAndTooSmallVehicles`, `ShipmentServiceTests.StartShipment_VehicleNotInService_ThrowsBR010`, `VehicleServiceTests.Update_ToNotInServiceWithActiveReservation_ThrowsBR010`, `VehicleServiceTests.Update_AvailableToMaintenanceWithoutReservations_Succeeds_BR010`.
   - Integration (`tests/Tms.IntegrationTests`): `ErrorHandlingTests.BusinessRuleViolation_Returns409WithRuleId` (Maintenance vehicle case).
+
+## BR-011 — Delay alert identity, uniqueness and resolution
+
+- **Description:** A `ShipmentDelayed` tracking event with a timestamp creates a linked `Open` delay alert unless an
+  alert is already open for its transport order. While open, the alert retains its first source event. An exact
+  replay (same shipment, event type, location, description and normalized timestamp) returns the existing event
+  successfully without adding another event or alert. A different delay event is still recorded, but does not
+  replace the open alert. The alert description copies the event description, or uses `Shipment delay reported`
+  when it is blank. The alert date is the normalized event timestamp. The accepted lifecycle resolves an alert
+  when its shipment is delivered.
+- **Rationale:** Dispatchers need a durable disruption signal without duplicate alerts from request retries or
+  multiple delay updates for the same order.
+- **Enforcement:** `ShipmentService.RegisterEventAsync` performs exact replay matching and creates the tracking
+  event and alert atomically. `ShipmentService.DeliverAsync` resolves the associated open alert in the same
+  transaction as the existing delivery lifecycle changes. A filtered unique index on
+  `DelayAlerts.TransportOrderId` for `Status = 'Open'` enforces one open alert per order. The alert links to its
+  transport order, shipment and source event. A `ShipmentDelayed` request without a timestamp is rejected as
+  ordinary field validation (400, no `ruleId`).
+- **Result:** New `ShipmentDelayed` events return 201; exact replays return 200 with the existing event DTO.
+  Neither success response carries a `ruleId`.
+- **Tests:**
+  - Unit (`tests/Tms.UnitTests`): `ShipmentServiceTests.AddEvent_ShipmentDelayed_CreatesLinkedOpenAlert`,
+    `ShipmentServiceTests.AddEvent_IdenticalDelayEvent_DoesNotCreateDuplicateAlert`,
+    `ShipmentServiceTests.AddEvent_AnotherDelayWhileOpen_DoesNotCreateSecondAlert`,
+    `ShipmentServiceTests.AddEvent_ShipmentDelayed_UsesFallbackForBlankDescription`,
+    `ShipmentServiceTests.AddEvent_ShipmentDelayedWithoutTimestamp_IsRejected`,
+    `ShipmentServiceTests.DelayAlerts_UniqueOpenOrderIndex_RejectsSecondOpenAndAllowsResolved`,
+    `ShipmentServiceTests.MarkDelivered_OpenAlert_ResolvesAlert`.
+  - Integration (`tests/Tms.IntegrationTests`): `TransportDelayAlertTests.PostDelayEvent_NewEvent_Returns201AndPersistsLinkedAlert`,
+    `TransportDelayAlertTests.PostDelayEvent_IdenticalReplay_Returns200WithoutDuplicateAlert`,
+    `TransportDelayAlertTests.PostDelayEvent_AnotherDelayWhileOpen_PersistsEventAndKeepsOriginalAlert`,
+    `TransportDelayAlertTests.DeliverShipment_OpenAlert_ResolvesAlert`,
+    `TransportDelayAlertTests.PostDelayEvent_MissingTimestamp_Returns400`,
+    `TransportDelayAlertTests.PostEvent_UnknownShipment_Returns404`,
+    `TransportDelayAlertTests.PostEvent_ShipmentNotInTransit_Returns409Lifecycle`.
 
 ---
 

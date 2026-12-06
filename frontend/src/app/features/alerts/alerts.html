@@ -1,0 +1,48 @@
+<section class="page" aria-labelledby="alerts-title">
+  <header class="page__header">
+    <div>
+      <h1 id="alerts-title" class="page__title">Delay alerts</h1>
+      <p class="page__subtitle">Open shipment delay alerts, newest first.</p>
+    </div>
+    <button type="button" class="btn btn--secondary" (click)="load()" [disabled]="loading()">Refresh</button>
+  </header>
+
+  <div class="card card--flush">
+    @if (loading()) {
+      <app-loading label="Loading alerts…" />
+    } @else if (error()) {
+      <div class="card"><app-error-state [error]="error()" heading="Could not load alerts" [retryable]="true" (retry)="load()" /></div>
+    } @else if (alerts().length === 0) {
+      <p class="empty">No active delay alerts.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table" aria-describedby="alerts-title">
+          <thead>
+            <tr>
+              <th scope="col">Alert</th>
+              <th scope="col">Description</th>
+              <th scope="col">Event date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Shipment</th>
+              <th scope="col">Transport order</th>
+              <th scope="col">Source event</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of alerts(); track alert.id) {
+              <tr>
+                <td>#{{ alert.id }}</td>
+                <td>{{ alert.description }}</td>
+                <td class="nowrap">{{ alert.date | date: 'yyyy-MM-dd HH:mm' }}</td>
+                <td>{{ alert.status }}</td>
+                <td><a [routerLink]="['/tracking', alert.shipmentId]">#{{ alert.shipmentId }}</a></td>
+                <td><a [routerLink]="['/transport-orders', alert.transportOrderId]">#{{ alert.transportOrderId }}</a></td>
+                <td>#{{ alert.sourceEventId }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

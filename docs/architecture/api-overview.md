@@ -13,7 +13,7 @@
 | Format | JSON with camelCase properties. Enums are strings (e.g. `"Approved"`). Dates use ISO-8601 UTC (e.g. `"2026-12-10T08:00:00Z"`). Decimals are JSON numbers. |
 | Errors | `application/problem+json` (RFC 9457). See [§ 7](#7-errors--problem-details). |
 
-## 1. Endpoint summary (23 endpoints + health)
+## 1. Endpoint summary (24 endpoints + health)
 
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
@@ -35,8 +35,9 @@
 | GET | `/api/shipments?status=` | – | 200 `ShipmentDto[]` | 400 (invalid enum) |
 | GET | `/api/shipments/{id}` | – | 200 `ShipmentDto` | 404 |
 | GET | `/api/shipments/{id}/events` | – | 200 `TrackingEventDto[]` | 404 |
-| POST | `/api/shipments/{id}/events` | `AddTrackingEventRequest` | 201 `TrackingEventDto` | 400, 404, 409 LIFECYCLE |
+| POST | `/api/shipments/{id}/events` | `AddTrackingEventRequest` | 201 `TrackingEventDto`; exact `ShipmentDelayed` replay → 200 existing event | 400, 404, 409 LIFECYCLE |
 | POST | `/api/shipments/{id}/deliver` | optional `DeliverShipmentRequest` | 200 `ShipmentDto` | 400, 404, 409 LIFECYCLE |
+| GET | `/api/alerts?status=active` | – | 200 `DelayAlertDto[]` | 400 (unsupported status) |
 | GET | `/api/settlements` | – | 200 `SettlementDto[]` | – |
 | GET | `/api/settlements/{id}` | – | 200 `SettlementDto` | 404 |
 | GET | `/api/dashboard/summary` | – | 200 `DashboardSummaryDto` | – |
@@ -47,13 +48,14 @@
 
 - Any endpoint can also return **500** Problem Details.
 - `{id}` must be an integer. Non-integer ids do not match a route and return 404.
-- The `?status=` filters are optional and take enum names, for example `?status=Approved`.
+- The `?status=` filters are optional and take enum names, for example `?status=Approved`; alerts support only `active`.
 - **List ordering:**
   - orders by `createdAt` descending
   - vehicles by `registrationNumber`
   - reservations by `createdAt` descending
   - shipments by `startedAt` descending
   - events by `timestamp` ascending
+  - active alerts by event `date` descending, then alert ID descending
   - settlements by `createdAt` descending
 - There are no paging parameters.
 
@@ -205,11 +207,18 @@ these fields: `id, vehicleId, transportOrderId, orderNumber, startsAt, endsAt, s
   `ShipmentStarted` and `ShipmentDelivered` are system-generated, so using them → 400 with no ruleId.
 - `location` is required, max 200.
 - `description` is optional, max 1000.
-- `timestamp` is optional and defaults to now (UTC).
+- `timestamp` is optional and defaults to now (UTC) for `VehicleDeparted` and `LocationUpdated`; it is required for
+  `ShipmentDelayed` and normalized to UTC.
 
 **Check order:** 404 → 400 → 409 `LIFECYCLE` if the shipment is not `InTransit`.
 
-**Response:** 201 with `Location: /api/shipments/{id}/events`.
+**Response:** A new event returns 201 with `Location: /api/shipments/{id}/events`. For `ShipmentDelayed`, the replay
+identity is `shipmentId`, `eventType`, `location`, `description` and normalized `timestamp`; an exact match returns
+the existing `TrackingEventDto` with 200 and adds no duplicate event or alert. Successful replay is not an error and
+has no `ruleId`. A different delay event is recorded normally; if an alert is already open for its order, the alert's
+first source event and copied description are preserved. The event and first linked open alert are persisted
+atomically. Blank descriptions use `Shipment delay reported` on the alert. The existing required-location,
+max-length, unknown-shipment and `InTransit` lifecycle checks continue to apply.
 
 ### Deliver — `POST /api/shipments/{id}/deliver`
 
@@ -222,6 +231,12 @@ The body is optional: `{ "location": "Kraków", "description": "Delivered to ram
     to "Shipment delivered to consignee in {destination}.".
   - The active reservation becomes `Completed`.
   - The vehicle becomes `Reserved` if it has other active reservations, otherwise `Available`.
+
+### Active delay alerts — `GET /api/alerts?status=active`
+
+Returns an array of alerts with `id`, `transportOrderId`, `shipmentId`, `sourceEventId`, `description`, `date`
+and `status`. `date` is the source event's UTC timestamp; `status` is `"Open"` for all active alerts in this
+release. An empty list is `[]`. The filter defaults to `active`; other values return 400.
 
 ## 5. Settlements — `/api/settlements`
 

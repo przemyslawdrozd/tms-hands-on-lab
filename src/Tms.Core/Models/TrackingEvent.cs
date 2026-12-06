@@ -17,4 +17,6 @@ public class TrackingEvent
     public string Description { get; set; } = string.Empty;
 
     public DateTime Timestamp { get; set; }
+
+    public DelayAlert? DelayAlert { get; set; }
 }

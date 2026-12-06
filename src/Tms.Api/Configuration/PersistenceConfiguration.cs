@@ -37,6 +37,7 @@ public static class PersistenceConfiguration
         services.AddScoped<VehicleAssignmentService>();
         services.AddScoped<VehicleService>();
         services.AddScoped<ShipmentService>();
+        services.AddScoped<DelayAlertService>();
         services.AddScoped<SettlementService>();
         services.AddScoped<DashboardService>();
         return services;

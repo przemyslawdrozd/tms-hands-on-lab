@@ -1,4 +1,17 @@
-import { TransportOrderDto } from './core/models';
+import { DelayAlertDto, TransportOrderDto } from './core/models';
+
+export function makeAlert(overrides: Partial<DelayAlertDto> = {}): DelayAlertDto {
+  return {
+    id: 1,
+    transportOrderId: 2,
+    shipmentId: 3,
+    sourceEventId: 4,
+    description: 'Traffic congestion',
+    date: '2026-12-10T12:00:00Z',
+    status: 'Open',
+    ...overrides,
+  };
+}
 
 export function makeOrder(overrides: Partial<TransportOrderDto> = {}): TransportOrderDto {
   return {

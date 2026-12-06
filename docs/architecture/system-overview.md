@@ -17,6 +17,7 @@ point (the "shared core") for GitHub Copilot CLI and agentic development worksho
 - Transport Orders
 - Fleet Management
 - Shipment Tracking
+- Delay Alerts (BR-011)
 - Freight Settlement
 - Dashboard
 
@@ -131,7 +132,7 @@ flowchart LR
         tos[TransportOrderService]
         vas[VehicleAssignmentService]
         vs[VehicleService]
-        ss[ShipmentService]
+        ss[ShipmentService<br/>tracking, delay alerts (BR-011)]
         sts[SettlementService]
         ds[DashboardService]
         pg[PersistenceGuard]
@@ -160,7 +161,7 @@ flowchart LR
 | `TransportOrderService` | List/get orders; create (generates `TO-{year}-{nnnn}`); update (Draft only); approve; cancel (releases the reservation) | BR-005, BR-008, BR-009, LIFECYCLE |
 | `VehicleAssignmentService` | Assign a vehicle (transaction plus reservation); search for available vehicles | BR-001, BR-002, BR-003, BR-008, BR-009, BR-010 |
 | `VehicleService` | List/get/create/update vehicles; reservation history | BR-002, BR-009, BR-010, LIFECYCLE |
-| `ShipmentService` | Start a shipment, add tracking events, deliver | BR-003, BR-004, BR-010, LIFECYCLE |
+| `ShipmentService` | Start a shipment, add tracking events, create delay alerts, deliver | BR-003, BR-004, BR-010, BR-011, LIFECYCLE |
 | `SettlementService` | Create a settlement (cost calculation); list/get | BR-006, BR-007, BR-009 |
 | `DashboardService` | Summary counters, total costs, the 5 most recent orders | – |
 | `PersistenceGuard` | Runs `SaveChanges` plus commit, and translates database errors: `DbUpdateConcurrencyException` → BR-003; trigger abort → BR-003; unique violation on `Settlements.TransportOrderId` → BR-007 | BR-003, BR-007 |
@@ -283,7 +284,7 @@ stateDiagram-v2
   - `InvalidStatusTransitionException` → 409
 - `TmsExceptionHandler` (an `IExceptionHandler`) maps them to RFC 9457 Problem Details
   (`application/problem+json`). Each response includes `traceId`, `instance` and an optional `ruleId`
-  (`BR-001`…`BR-010` or `LIFECYCLE`).
+  (`BR-001`…`BR-010` or `LIFECYCLE`). BR-011 defines delay-alert behavior; successful replays do not return a `ruleId`.
 - Unhandled exceptions return 500 with a generic detail. The exception itself is only logged.
 - `UseStatusCodePages()` turns error statuses that have no body (for example a 404 for an unknown route) into
   Problem Details.
@@ -311,7 +312,7 @@ stateDiagram-v2
 **Transactions**
 
 - Multi-entity operations run in an explicit `BeginTransactionAsync`, then `SaveChanges`, then commit.
-- These operations are: create order, assign, cancel, start shipment, deliver, settle, and vehicle update.
+- These operations are: create order, assign, cancel, start shipment, add a delay event and its alert, deliver, settle, and vehicle update.
 
 **Concurrency**
 

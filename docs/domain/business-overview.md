@@ -42,8 +42,11 @@ not a production system. All data is synthetic.
 
 - Start a shipment for an assigned order (`Assigned → InTransit`); a `ShipmentStarted` tracking event is recorded.
 - Record tracking events while in transit: `VehicleDeparted`, `LocationUpdated`, `ShipmentDelayed`.
+- A timestamped `ShipmentDelayed` event creates one persistent `Open` delay alert per transport order. Exact retries
+  return the original event, and later delay events do not replace the alert's original source event (BR-011).
 - Deliver the shipment (`InTransit → Delivered`); a `ShipmentDelivered` event is recorded, the reservation is completed
-  and the vehicle is released.
+  and the vehicle is released. BR-011 defines resolution of its delay alert on delivery; that lifecycle operation is
+  not included in ticket 01.
 - List shipments and view their chronological event history.
 
 ### Freight Settlement

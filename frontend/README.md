@@ -23,7 +23,7 @@ src/app/
               interceptor (ProblemDetails incl. ruleId), notification (toast) service, utils (money, dates, forms)
   shared/     status badge, loading, error state, toast container, not-found page, humanize pipe, SCSS UI kit
   layout/     shell: header, sidebar navigation, main area
-  features/   dashboard, transport-orders, fleet, tracking, settlements (lazy routes)
+  features/   dashboard, transport-orders, fleet, tracking, alerts, settlements (lazy routes)
 ```
 
 ## Routes
@@ -31,7 +31,11 @@ src/app/
 `/dashboard`, `/transport-orders` (`?status=`), `/transport-orders/new`, `/transport-orders/:id`,
 `/transport-orders/:id/edit`, `/transport-orders/:id/settle`, `/fleet` (`?status=`, includes availability check),
 `/fleet/new`, `/fleet/:id`, `/fleet/:id/edit`, `/tracking` (`?status=InTransit|Delivered|All`, default InTransit),
-`/tracking/:id`, `/settlements`, `/settlements/:id`.
+`/tracking/:id`, `/alerts`, `/settlements`, `/settlements/:id`.
+
+The alerts view loads open delay alerts newest first on entry; Refresh reloads the list. Each alert shows its
+description, event date, status, source-event ID, and links to the related shipment and transport order. An empty
+list displays a clear empty state; there are no push updates.
 
 ## Error handling
 

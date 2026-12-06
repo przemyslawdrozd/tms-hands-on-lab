@@ -45,3 +45,33 @@ public class TrackingEventConfiguration : IEntityTypeConfiguration<TrackingEvent
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public class DelayAlertConfiguration : IEntityTypeConfiguration<DelayAlert>
+{
+    public void Configure(EntityTypeBuilder<DelayAlert> builder)
+    {
+        builder.ToTable("DelayAlerts");
+        builder.HasKey(a => a.Id);
+
+        builder.Property(a => a.Description).HasMaxLength(1000).IsRequired();
+        builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
+        builder.HasIndex(a => a.TransportOrderId)
+            .IsUnique()
+            .HasFilter("\"Status\" = 'Open'");
+
+        builder.HasOne(a => a.TransportOrder)
+            .WithMany(o => o.DelayAlerts)
+            .HasForeignKey(a => a.TransportOrderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(a => a.Shipment)
+            .WithMany(s => s.DelayAlerts)
+            .HasForeignKey(a => a.ShipmentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(a => a.SourceEvent)
+            .WithOne(e => e.DelayAlert)
+            .HasForeignKey<DelayAlert>(a => a.SourceEventId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

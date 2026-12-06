@@ -17,6 +17,8 @@ public class TmsDbContext(DbContextOptions<TmsDbContext> options) : DbContext(op
 
     public DbSet<TrackingEvent> TrackingEvents => Set<TrackingEvent>();
 
+    public DbSet<DelayAlert> DelayAlerts => Set<DelayAlert>();
+
     public DbSet<Settlement> Settlements => Set<Settlement>();
 
     public DbSet<AdditionalCharge> AdditionalCharges => Set<AdditionalCharge>();

@@ -124,6 +124,33 @@ public class ShipmentServiceTests : ServiceTestBase
     }
 
     [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task MarkDelivered_OpenAlert_ResolvesAlert()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+        await ShipmentService().AddEventAsync(shipment.Id, new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Poznań",
+            Description = "Traffic congestion",
+            Timestamp = Now.AddMinutes(15),
+        });
+
+        Clock.Advance(TimeSpan.FromDays(1));
+        var delivered = await ShipmentService().DeliverAsync(shipment.Id, null);
+
+        Assert.Equal(ShipmentStatus.Delivered, delivered.Status);
+        await using var q = Query();
+        var alert = await q.DelayAlerts.SingleAsync(a => a.TransportOrderId == orderId);
+        Assert.Equal(DelayAlertStatus.Resolved, alert.Status);
+        Assert.Empty(await q.DelayAlerts
+            .Where(a => a.ShipmentId == shipment.Id && a.Status == DelayAlertStatus.Open)
+            .ToListAsync());
+        Assert.Equal(TransportOrderStatus.Delivered, (await q.TransportOrders.SingleAsync()).Status);
+    }
+
+    [Fact]
     public async Task Deliver_VehicleWithAnotherActiveReservation_StaysReserved()
     {
         var vehicle = TestData.Vehicle();
@@ -164,6 +191,187 @@ public class ShipmentServiceTests : ServiceTestBase
             new AddTrackingEventRequest { EventType = TrackingEventType.ShipmentDelivered, Location = "Toruń" }));
 
         Assert.Contains("eventType", ex.Errors.Keys);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task AddEvent_ShipmentDelayed_CreatesLinkedOpenAlert()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+        var timestamp = DateTime.SpecifyKind(Now.AddMinutes(15), DateTimeKind.Unspecified);
+        var request = new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "  Poznań  ",
+            Description = "  Traffic congestion  ",
+            Timestamp = timestamp,
+        };
+
+        var trackingEvent = await ShipmentService().AddEventAsync(shipment.Id, request);
+
+        Assert.Equal(DateTimeKind.Utc, trackingEvent.Timestamp.Kind);
+        Assert.Equal(Now.AddMinutes(15), trackingEvent.Timestamp);
+        await using var q = Query();
+        var storedEvent = await q.TrackingEvents.SingleAsync(e => e.Id == trackingEvent.Id);
+        var alert = await q.DelayAlerts.SingleAsync();
+        Assert.Equal(TrackingEventType.ShipmentDelayed, storedEvent.EventType);
+        Assert.Equal("Poznań", storedEvent.Location);
+        Assert.Equal("Traffic congestion", storedEvent.Description);
+        Assert.Equal(orderId, alert.TransportOrderId);
+        Assert.Equal(shipment.Id, alert.ShipmentId);
+        Assert.Equal(storedEvent.Id, alert.SourceEventId);
+        Assert.Equal("Traffic congestion", alert.Description);
+        Assert.Equal(Now.AddMinutes(15), alert.Date);
+        Assert.Equal(DelayAlertStatus.Open, alert.Status);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task AddEvent_IdenticalDelayEvent_DoesNotCreateDuplicateAlert()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+        var request = new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Poznań",
+            Description = "Heavy traffic",
+            Timestamp = Now.AddMinutes(15),
+        };
+        var first = await ShipmentService().AddEventAsync(shipment.Id, request);
+        var replay = await ShipmentService().AddEventAsync(shipment.Id, request);
+
+        Assert.Equal(first.Id, replay.Id);
+        await using var q = Query();
+        Assert.Equal(1, await q.TrackingEvents.CountAsync(e => e.EventType == TrackingEventType.ShipmentDelayed));
+        Assert.Single(await q.DelayAlerts.ToListAsync());
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task AddEvent_AnotherDelayWhileOpen_DoesNotCreateSecondAlert()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+        var originalEvent = await ShipmentService().AddEventAsync(shipment.Id, new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Poznań",
+            Description = "Heavy traffic",
+            Timestamp = Now.AddMinutes(15),
+        });
+
+        var secondEvent = await ShipmentService().AddEventAsync(shipment.Id, new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Stryków",
+            Description = "Road closure",
+            Timestamp = Now.AddMinutes(30),
+        });
+
+        Assert.NotEqual(originalEvent.Id, secondEvent.Id);
+        await using var q = Query();
+        Assert.Equal(2, await q.TrackingEvents.CountAsync(e => e.EventType == TrackingEventType.ShipmentDelayed));
+        var alert = await q.DelayAlerts.SingleAsync();
+        Assert.Equal(originalEvent.Id, alert.SourceEventId);
+        Assert.Equal("Heavy traffic", alert.Description);
+        Assert.Equal(Now.AddMinutes(15), alert.Date);
+    }
+
+    [Theory]
+    [Trait("Rule", "BR-011")]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task AddEvent_ShipmentDelayed_UsesFallbackForBlankDescription(string? description)
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+
+        await ShipmentService().AddEventAsync(shipment.Id, new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Poznań",
+            Description = description,
+            Timestamp = Now.AddMinutes(15),
+        });
+
+        await using var q = Query();
+        Assert.Equal("Shipment delay reported", (await q.DelayAlerts.SingleAsync()).Description);
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task AddEvent_ShipmentDelayedWithoutTimestamp_IsRejected()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+
+        var ex = await Assert.ThrowsAsync<RequestValidationException>(() => ShipmentService().AddEventAsync(
+            shipment.Id,
+            new AddTrackingEventRequest { EventType = TrackingEventType.ShipmentDelayed, Location = "Poznań" }));
+
+        Assert.Contains("timestamp", ex.Errors.Keys);
+        await using var q = Query();
+        Assert.Empty(await q.DelayAlerts.ToListAsync());
+    }
+
+    [Fact]
+    [Trait("Rule", "BR-011")]
+    public async Task DelayAlerts_UniqueOpenOrderIndex_RejectsSecondOpenAndAllowsResolved()
+    {
+        var (orderId, _) = await AssignedOrderAsync();
+        var shipment = await ShipmentService().StartShipmentAsync(orderId);
+        await ShipmentService().AddEventAsync(shipment.Id, new AddTrackingEventRequest
+        {
+            EventType = TrackingEventType.ShipmentDelayed,
+            Location = "Poznań",
+            Description = "Traffic congestion",
+            Timestamp = Now.AddMinutes(15),
+        });
+
+        int startedEventId;
+        await using (var db = Db.CreateContext())
+        {
+            startedEventId = await db.TrackingEvents
+                .Where(e => e.ShipmentId == shipment.Id && e.EventType == TrackingEventType.ShipmentStarted)
+                .Select(e => e.Id)
+                .SingleAsync();
+            db.DelayAlerts.Add(new Tms.Core.Models.DelayAlert
+            {
+                TransportOrderId = orderId,
+                ShipmentId = shipment.Id,
+                SourceEventId = startedEventId,
+                Description = "duplicate",
+                Date = Now,
+                Status = DelayAlertStatus.Open,
+            });
+
+            await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+        }
+
+        await using (var db = Db.CreateContext())
+        {
+            var original = await db.DelayAlerts.SingleAsync(a => a.TransportOrderId == orderId);
+            original.Status = DelayAlertStatus.Resolved;
+            await db.SaveChangesAsync();
+
+            db.DelayAlerts.Add(new Tms.Core.Models.DelayAlert
+            {
+                TransportOrderId = orderId,
+                ShipmentId = shipment.Id,
+                SourceEventId = startedEventId,
+                Description = "next alert",
+                Date = Now.AddHours(1),
+                Status = DelayAlertStatus.Open,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        await using var q = Query();
+        Assert.Equal(1, await q.DelayAlerts.CountAsync(a => a.Status == DelayAlertStatus.Open));
+        Assert.Equal(1, await q.DelayAlerts.CountAsync(a => a.Status == DelayAlertStatus.Resolved));
     }
 
     private async Task<(int OrderId, int VehicleId)> AssignedOrderAsync()

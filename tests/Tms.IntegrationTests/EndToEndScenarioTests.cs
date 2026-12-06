@@ -66,6 +66,7 @@ public sealed class EndToEndScenarioTests(SeededTmsApiFactory factory) : IClassF
             EventType = TrackingEventType.ShipmentDelayed,
             Location = "Września",
             Description = "Traffic jam on the A2",
+            Timestamp = DateTime.UtcNow,
         });
 
         // 6. Deliver.

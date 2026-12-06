@@ -13,5 +13,6 @@ public static class BusinessRuleIds
     public const string DeliveryAfterPickup = "BR-008";
     public const string PositiveValues = "BR-009";
     public const string VehicleNotInService = "BR-010";
+    public const string DelayAlerts = "BR-011";
     public const string Lifecycle = "LIFECYCLE";
 }

@@ -5,7 +5,7 @@
 
 - **Database:** SQLite, in the file `src/Tms.Api/App_Data/tms-lab.db`. It is created automatically and is
   git-ignored (`*.db`).
-- **Migration:** `20261204135125_InitialCreate` (EF Core 10.0.15).
+- **Migrations:** `20261204135125_InitialCreate` and `20261206134326_CreateDelayAlerts` (EF Core 10.0.15).
 - **Design-time factory:** `TmsDbContextDesignTimeFactory` uses `design-time.db`. It exists only for `dotnet ef`
   commands.
 
@@ -19,6 +19,9 @@ erDiagram
     TransportOrders ||--o| Shipments : "executed as (unique TransportOrderId)"
     Vehicles ||--o{ Shipments : "carries"
     Shipments ||--o{ TrackingEvents : "has (cascade delete)"
+    TransportOrders ||--o{ DelayAlerts : "has (one Open per order)"
+    Shipments ||--o{ DelayAlerts : "has"
+    TrackingEvents ||--o| DelayAlerts : "source event (unique)"
     TransportOrders ||--o| Settlements : "settled by (unique TransportOrderId, BR-007)"
     Settlements ||--o{ AdditionalCharges : "has (cascade delete)"
     FreightRates }o..o{ Vehicles : "rate per VehicleType (no FK)"
@@ -78,6 +81,15 @@ erDiagram
         string Description "max 1000"
         datetime Timestamp "UTC"
     }
+    DelayAlerts {
+        int Id PK
+        int TransportOrderId FK
+        int ShipmentId FK
+        int SourceEventId FK "unique"
+        string Description "max 1000"
+        datetime Date "UTC, source event timestamp"
+        string Status "Open | Resolved"
+    }
     Settlements {
         int Id PK
         int TransportOrderId FK "unique"
@@ -126,6 +138,9 @@ Every primary key is an `INTEGER` with autoincrement. Every string column is `NO
 | Shipments | `IX_Shipments_Status`, `IX_Shipments_VehicleId` | Index | |
 | TrackingEvents | `ShipmentId → Shipments.Id` | FK, **Cascade** | |
 | TrackingEvents | `IX_TrackingEvents_ShipmentId_Timestamp` | Index | Chronological history |
+| DelayAlerts | `TransportOrderId`, `ShipmentId`, `SourceEventId` | FKs, **Restrict** | Links the alert to the order, shipment and source tracking event |
+| DelayAlerts | `IX_DelayAlerts_SourceEventId` | Unique index | A tracking event can be the source of at most one alert |
+| DelayAlerts | `IX_DelayAlerts_TransportOrderId` | Filtered unique index (`Status = 'Open'`) | BR-011: at most one open alert per transport order; resolved alerts do not block later alerts |
 | Settlements | `IX_Settlements_TransportOrderId` | Unique index | **BR-007**: at most one settlement per order. A violation is mapped to 409 BR-007. |
 | Settlements | `TransportOrderId → TransportOrders.Id` | FK, **Restrict** | |
 | AdditionalCharges | `SettlementId → Settlements.Id` | FK, **Cascade** | |
@@ -153,6 +168,7 @@ The JSON API uses the same names.
 | `ReservationStatus` | `Active`, `Completed`, `Released` |
 | `ShipmentStatus` | `InTransit`, `Delivered` |
 | `TrackingEventType` | `ShipmentStarted`, `VehicleDeparted`, `LocationUpdated`, `ShipmentDelayed`, `ShipmentDelivered` |
+| `DelayAlertStatus` | `Open`, `Resolved` (`Open` is changed to `Resolved` when the associated shipment is delivered) |
 
 ## 4. Decimal and date/time storage
 

@@ -32,13 +32,16 @@ public class ShipmentsController(ShipmentService shipments) : ControllerBase
     /// <summary>Adds a manual tracking event (VehicleDeparted, LocationUpdated, ShipmentDelayed).</summary>
     [HttpPost("{id:int}/events")]
     [ProducesResponseType<TrackingEventDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<TrackingEventDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     public async Task<ActionResult<TrackingEventDto>> AddEvent(int id, AddTrackingEventRequest request, CancellationToken ct)
     {
-        var trackingEvent = await shipments.AddEventAsync(id, request, ct);
-        return CreatedAtAction(nameof(GetEvents), new { id }, trackingEvent);
+        var result = await shipments.RegisterEventAsync(id, request, ct);
+        return result.Created
+            ? CreatedAtAction(nameof(GetEvents), new { id }, result.Event)
+            : Ok(result.Event);
     }
 
     /// <summary>Marks the shipment as delivered (order → Delivered, reservation → Completed).</summary>
