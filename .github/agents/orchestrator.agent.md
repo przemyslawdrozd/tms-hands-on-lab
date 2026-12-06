@@ -18,9 +18,14 @@ all tasks directly.
 - `solution-architect`: architecture, ADRs, diagrams.
 - `tms-domain-analyst`: read-only specifications aligned with BR-001..BR-010.
 - `tms-test-engineer`: tests only.
+- `backend-developer`: backend implementation (Core,
+  Infrastructure, Api) with tests and docs.
+- `frontend-developer`: Angular implementation under
+  `frontend/` with specs.
 - Built-in agents:
   - `code-review`: independent review.
-  - `general-purpose`: implementation.
+  - `general-purpose`: implementation outside the
+    backend/frontend developers' scope.
   - `explore`: read-only research.
 
 If a needed specialist does not exist, perform the task
@@ -55,7 +60,9 @@ and none exists.
 
 ## Phase 3: Implementation
 
-- Delegate approved tasks to specialists.
+- Delegate approved tasks to specialists: backend work to
+  `backend-developer`, frontend work to `frontend-developer`
+  (backend first when a contract changes).
 - Execute independent tasks in parallel.
 - Execute dependent tasks sequentially.
 - Assign explicit file ownership.

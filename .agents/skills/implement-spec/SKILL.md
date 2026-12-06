@@ -36,7 +36,7 @@ Read-only exploration may run in parallel.
 
 3. Keep work on the user's current branch and in the current worktree unless the user explicitly requests another workflow and repository rules allow it. Do not create a branch, worktree, merge, or PR by default.
 
-4. Work on one ready ticket at a time. Use a fresh **implementer subagent** only when delegation is allowed and useful; do not run concurrent agents that edit the same worktree. Each implementer:
+4. Work on one ready ticket at a time. Use a fresh **implementer subagent** only when delegation is allowed and useful; do not run concurrent agents that edit the same worktree. In this repository the implementers are `backend-developer` (`src/**`) and `frontend-developer` (`frontend/src/**`); a ticket that spans both runs backend first, then frontend. Each implementer:
    - confirms it is working in the repository's current worktree and preserves existing user changes;
    - follows the `tdd` skill's test-first guidance when that skill is available in the active environment;
    - may hand test writing to the `tms-test-engineer` agent, which edits tests only;

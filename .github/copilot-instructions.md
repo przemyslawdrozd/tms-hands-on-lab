@@ -11,6 +11,8 @@ rules (safety, commands, architecture invariants, definition of done) live there
 - `tms-test-engineer` - writes and runs tests only (xUnit, WebApplicationFactory, Angular Vitest). Use to reproduce a
   bug, implement a test plan, close test gaps or add characterization tests before refactoring.
 - `solution-architect` - architecture analysis, ADRs and AS-IS/TO-BE diagrams.
+- `backend-developer` - implements approved specs/tickets in `src/**` (Core, Infrastructure, Api) with tests and docs.
+- `frontend-developer` - implements approved specs/tickets in `frontend/src/**` with Vitest specs.
 
 ## Skills (`.github/skills/`, `.agents/skills/`)
 
@@ -23,3 +25,17 @@ rules (safety, commands, architecture invariants, definition of done) live there
 
 New features follow "Feature Development Workflow" in `AGENTS.md`. The SDD skills are user-invoked; never run the
 next one before the user approves the previous step's output.
+
+
+<!-- ## Language and Communication
+
+- Always respond in Polish, regardless of the language
+  used in the user's prompt.
+- Provide explanations, analysis, implementation plans,
+  progress updates, and final summaries in Polish.
+- Keep source code, variable names, class names,
+  function names, and technical identifiers in English.
+- Write code comments, commit messages, and technical
+  documentation in English.
+- Preserve standard English technical terminology
+  when it improves clarity. -->
