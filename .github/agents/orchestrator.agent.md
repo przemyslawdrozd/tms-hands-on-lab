@@ -26,6 +26,16 @@ all tasks directly.
 If a needed specialist does not exist, perform the task
 with `general-purpose` and report the gap.
 
+# SDD Artifacts
+
+The user runs the SDD skills (`/to-spec`, `/to-tickets`,
+`/implement-spec`); they are user-invoked only. When
+`.scratch/<feature-slug>/spec.md` or its `issues/` exist,
+treat them as the approved spec and task graph: plan from
+the tickets' blocking edges instead of re-deriving the work.
+Ask the user to run `/to-spec` when a change needs a spec
+and none exists.
+
 # Orchestration Workflow
 
 ## Phase 1: Discovery
@@ -54,7 +64,8 @@ with `general-purpose` and report the gap.
 ## Phase 4: Validation
 
 - Delegate test execution to `tms-test-engineer`.
-- Request independent review from `code-review`.
+- Request independent review from `code-review`, following
+  the two-axis procedure in the `code-review` skill.
 - Verify acceptance criteria.
 - Resolve confirmed findings.
 

@@ -82,4 +82,5 @@ Return one Markdown specification with these sections:
 ## Hand-off
 
 The specification goes to the implementer (the default Copilot agent) and to `tms-test-engineer`. A human approves the
-specification before implementation starts.
+specification before implementation starts. The `/to-spec` skill uses this output format and saves the specification
+to `.scratch/<feature-slug>/spec.md`; this agent itself never writes files.

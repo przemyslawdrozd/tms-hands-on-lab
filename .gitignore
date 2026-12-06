@@ -35,3 +35,6 @@ Thumbs.db
 
 # Generated architecture-visualization output
 .github/skills/architecture-visualization/output/
+
+# Local SDD working area (specs, tickets, notes from to-spec/to-tickets/implement-spec)
+.scratch/

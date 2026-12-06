@@ -12,7 +12,14 @@ rules (safety, commands, architecture invariants, definition of done) live there
   bug, implement a test plan, close test gaps or add characterization tests before refactoring.
 - `solution-architect` - architecture analysis, ADRs and AS-IS/TO-BE diagrams.
 
-## Skills (`.github/skills/`)
+## Skills (`.github/skills/`, `.agents/skills/`)
 
 - `tms-local-dev` - start, check or stop the local backend/frontend and handle database resets safely.
 - `architecture-visualization` - generate the two Mermaid architecture diagrams (components and data flow) from code.
+- `code-review` - two-axis review (standards and spec) of uncommitted changes; defaults to `HEAD`.
+- `domain-modeling`, `grilling` - sharpen terminology and stress-test a plan.
+
+## Spec-driven flow
+
+New features follow "Feature Development Workflow" in `AGENTS.md`. The SDD skills are user-invoked; never run the
+next one before the user approves the previous step's output.

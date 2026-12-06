@@ -86,6 +86,27 @@ Nested `AGENTS.md` files are not auto-loaded from the repo root by every tool; o
 | `docs/domain/ubiquitous-language.md`, `docs/domain/business-overview.md` | Domain terminology and context |
 | `docs/architecture/system-overview.md`, `data-model.md`, `api-overview.md` | Structure, schema or API changes |
 | `docs/decisions/README.md` | Architecture decisions; the next ADR is 0008, keep the short format |
+| `.scratch/<feature-slug>/spec.md`, `issues/` | Implementing a feature that has a local spec and tickets (git-ignored) |
+
+## Feature Development Workflow
+
+Use Spec-Driven Development for new features.
+
+1. Explore the relevant codebase.
+2. Clarify requirements using grill-with-docs.
+3. Create a specification using to-spec.
+4. Decompose work using to-tickets.
+5. Implement using implement-spec.
+6. Verify against the specification and coding standards.
+7. Conduct a retrospective using retro.
+
+Require human approval of the specification and tickets
+before implementation.
+
+Do not automatically advance through approval gates.
+
+The skills live in `.agents/skills/` and are started by the user (`/grill-with-docs`, `/to-spec`, ...). Step 6 uses the
+`code-review` skill. Specs, tickets and notes are saved in the git-ignored `.scratch/<feature-slug>/`.
 
 ## Definition of done
 
